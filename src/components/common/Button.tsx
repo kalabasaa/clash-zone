@@ -8,7 +8,7 @@ type Props = {
   onClick?: () => void
 }
 
-export default function Botton({ label, color, icon, href, onClick }: Props) {
+export default function Button({ label, color, icon, href, onClick }: Props) {
   const style = color ? ({ '--btn-color': color } as CSSProperties) : undefined
   const content = (
     <>

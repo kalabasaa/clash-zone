@@ -22,6 +22,16 @@ export function FacebookIcon({ size = 16, className }: IconProps) {
   )
 }
 
+export function LinkedinIcon({ size = 16, className }: { size?: number; className?: string }) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="3" y="3" width="18" height="18" rx="2.5" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="7.5" cy="8" r="1.3" fill="currentColor" />
+      <path d="M7.5 11v6M11 17v-4.2c0-1.3.9-2 2-2s2 .7 2 2V17M11 11v6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+    </svg>
+  )
+}
+
 export function EmailIcon({ size = 16, className }: IconProps) {
   return (
     <svg className={className} width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">

@@ -1,0 +1,126 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: var(--nav-bar-height);
+  padding: 0 var(--pad);
+  font-size: 0.85rem;
+  color: #fff;
+  background: rgba(10, 10, 10, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.nav-solid {
+  background: rgba(17, 17, 17, 0.92);
+}
+
+.nav ul {
+  display: flex;
+  gap: 24px;
+}
+
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.nav-logo {
+  font-family: 'Lilita One', sans-serif;
+}
+
+.nav a {
+  position: relative;
+  padding-bottom: 4px;
+  transition: color 0.2s ease;
+}
+
+.nav a::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  width: 0;
+  height: 2px;
+  background: var(--accent);
+  transform: translateX(-50%);
+  transition: width 0.2s ease;
+}
+
+.nav a:hover {
+  color: var(--accent);
+}
+
+/* The brand link never gets the active/hover underline. */
+.nav .nav-logo {
+  padding-bottom: 0;
+}
+
+.nav .nav-logo::after {
+  display: none;
+}
+
+.nav a:hover::after,
+.nav a.active::after {
+  width: 100%;
+}
+
+/* ---- Mobile: the six links collapse into a dropdown ---- */
+@media (max-width: 768px) {
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .nav-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: none;
+    padding: 8px var(--pad) 16px;
+    background: rgba(17, 17, 17, 0.97);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .nav.is-open .nav-menu {
+    display: block;
+  }
+
+  .nav.is-open {
+    background: rgba(17, 17, 17, 0.97);
+  }
+
+  .nav ul {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .nav-menu a {
+    display: block;
+    padding: 12px 4px;
+    font-size: 1rem;
+  }
+
+  .nav-menu a::after {
+    left: 4px;
+    bottom: 6px;
+    transform: none;
+  }
+
+  .nav-menu a:hover::after,
+  .nav-menu a.active::after {
+    width: 36px;
+  }
+}
