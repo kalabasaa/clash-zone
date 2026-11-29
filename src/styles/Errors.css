@@ -9,6 +9,7 @@
   overflow: hidden;
 }
 
+
 .error-code {
   font-family: 'Lilita One', sans-serif;
   font-size: clamp(4.5rem, 16vw, 8rem);
