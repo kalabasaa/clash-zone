@@ -1,0 +1,184 @@
+.credit-map {
+  background:
+    linear-gradient(rgba(255, 253, 247, 0.85), rgba(255, 253, 247, 0.85)),
+    url('/imgs/banners/final%20map.webp') center / cover no-repeat;
+}
+
+.font-glyphs {
+  margin-top: 8px;
+  padding: 12px 0;
+  border-top: 2px dashed var(--edge);
+  border-bottom: 2px dashed var(--edge);
+}
+
+.page-section-inner .font-card .font-glyphs p {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  word-break: break-all;
+  opacity: 1;
+}
+
+.page-section-inner .font-card .font-glyphs p:last-child {
+  margin-bottom: 0;
+}
+
+.font-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.font-meta .chip {
+  margin-top: 0;
+}
+
+.credit-note {
+  text-align: center;
+  margin: 0;
+}
+
+.tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 0;
+}
+
+.page-section-inner .tech-list li {
+  margin: 0;
+}
+
+.tech-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg);
+  border: 2px solid var(--edge);
+  border-bottom-width: 4px;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.page-alt .tech-badge {
+  background: var(--card);
+}
+
+.credit-feature {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 22px;
+  align-items: start;
+  padding: clamp(18px, 3vw, 28px);
+  background: var(--tint-moss);
+  border-color: #c5d49c;
+}
+
+.page-section-inner .credit-feature h3 {
+  margin: 0 0 8px;
+  font-size: 1.4rem;
+}
+
+.page-section-inner .credit-feature p {
+  margin-bottom: 10px;
+}
+
+.credit-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: #333;
+  color: #fff;
+}
+
+.credit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.credit-disclaimer {
+  margin-top: 16px;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.font-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.font-sample {
+  font-size: 4rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.page-section-inner .font-card h3 {
+  margin: 6px 0 0;
+  font-size: 1.25rem;
+}
+
+.page-section-inner .font-card p {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.font-card .chip {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+.note-card {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.page-section-inner .note-card h3 {
+  margin: 0 0 6px;
+}
+
+.page-section-inner .note-card p {
+  margin-bottom: 8px;
+}
+
+.page-section-inner .note-card p:last-child {
+  margin-bottom: 0;
+}
+
+.credit-group + .credit-group {
+  margin-top: 32px;
+}
+
+.page-section-inner .credit-group h3 {
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .credit-feature {
+    grid-template-columns: 1fr;
+  }
+
+  .note-card {
+    flex-direction: column;
+  }
+
+  .font-sample {
+    font-size: 3.2rem;
+  }
+}
+
