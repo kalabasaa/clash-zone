@@ -57,8 +57,8 @@ export default function Credits() {
                 maintaining this resource and making it available to the developer community.
               </p>
               <div className="credit-links">
-                <Button label="Project" color="#333" icon={<GithubIcon />} href="https://github.com/chiefpansancolt/clash-of-clans-data" />
-                <Button label="Maintainer" color="#c9972f" icon={<GithubIcon />} href="https://github.com/chiefpansancolt" />
+                <Button label="Project" color="#333" href="https://github.com/chiefpansancolt/clash-of-clans-data" />
+                <Button label="Maintainer" color="#c9972f" href="https://github.com/chiefpansancolt" />
                 <Button label="Documentation" color="#4a8a3a" href="https://coc-data.chiefpansancolt.dev/" />
               </div>
               <p className="credit-disclaimer">
@@ -155,30 +155,9 @@ export default function Credits() {
         </div>
       </section>
 
-      <SectionDivider from="var(--bg)" to="var(--card)" />
+   
 
-      <section className="page-section page-alt texture-dots">
-        <div className="page-section-inner page-section-inner-wide">
-          <h2>Built With</h2>
-          <div className="credit-group">
-            <h3>Packages and Libraries</h3>
-            <ul className="tech-list">
-              <li className="tech-badge"><ReactIcon /> React</li>
-              <li className="tech-badge"><ReactIcon /> React DOM</li>
-              <li className="tech-badge"><RouterIcon /> React Router DOM</li>
-            </ul>
-          </div>
-          <div className="credit-group">
-            <h3>Development Tools</h3>
-            <ul className="tech-list">
-              <li className="tech-badge"><ViteIcon /> Vite</li>
-              <li className="tech-badge"><TypeScriptIcon /> TypeScript</li>
-              <li className="tech-badge"><Html5Icon /> HTML5</li>
-              <li className="tech-badge"><Css3Icon /> CSS3</li>
-            </ul>
-          </div>
-        </div>
-      </section>
+    
 
       <SectionDivider from="var(--card)" to="var(--bg)" />
 

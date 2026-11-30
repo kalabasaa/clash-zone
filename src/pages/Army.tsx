@@ -1,7 +1,7 @@
 import { ExploreLayout } from '../components/layout/ExploreLayout'
-import { villages, armyCategoryIds, buildExploreCategories, entriesInCategories } from '../data/gameData'
+import { armyVillages, armyCategoryIds, buildExploreCategories, entriesInCategories } from '../data/gameData'
 
-// Page-specific configuration: which categories and entries the Army page browses.
+
 const categories = buildExploreCategories(armyCategoryIds)
 const entries = entriesInCategories(armyCategoryIds)
 
@@ -10,7 +10,7 @@ export default function Army() {
     <ExploreLayout
       title="Army"
       searchPlaceholder="Search troops, heroes, spells..."
-      villages={villages}
+      villages={armyVillages()}
       categories={categories}
       entries={entries}
     />

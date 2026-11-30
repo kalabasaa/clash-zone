@@ -1,20 +1,13 @@
 .explore-page {
   --explore-sidebar-width: 260px;
   --explore-available-height: calc(100vh - var(--nav-bar-height));
-  /* The nav is fixed, so the page starts below it instead of sliding underneath. */
   margin-top: var(--nav-bar-height);
   display: grid;
   grid-template-columns: var(--explore-sidebar-width) 1fr;
-  /* One row exactly as tall as the page, so the sidebar and results scroll inside it instead of
-     stretching the row to their content height. */
   grid-template-rows: minmax(0, 1fr);
   height: var(--explore-available-height);
   overflow: hidden;
   background: var(--bg);
-}
-
-.explore-mobile-bar {
-  display: none;
 }
 
 .explore-sidebar {
@@ -37,10 +30,6 @@
   font-size: 1.4rem;
 }
 
-.explore-sidebar-close {
-  display: none;
-}
-
 .explore-sidebar-search {
   flex-shrink: 0;
   padding: var(--gap);
@@ -51,7 +40,6 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  /* Keep wheel/touch scrolling inside the panel; it must never scroll the results behind it. */
   overscroll-behavior: contain;
   padding: var(--gap);
   scrollbar-width: thin;
@@ -71,9 +59,42 @@
   border-radius: 6px;
 }
 
+.explore-sidebar-close {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  opacity: 0.7;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.explore-sidebar-close:hover {
+  opacity: 1;
+}
+
+.explore-sidebar-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
 .explore-sidebar-scrim {
   display: none;
 }
+
+.search-filters {
+  --filter-color: var(--ink);
+}
+
+.search-filters.village-home-village { --filter-color: #4a8a3a; }
+.search-filters.village-builder-base { --filter-color: #c9972f; }
+.search-filters.village-clan-capital { --filter-color: #4f7fb8; }
 
 .search-filters-section + .search-filters-section {
   margin-top: 24px;
@@ -94,6 +115,9 @@
 }
 
 .search-filters-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border: 1px solid var(--gray-light);
   background: var(--bg);
   color: var(--ink);
@@ -111,14 +135,14 @@
 }
 
 .search-filters-pill.is-active {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--ink);
+  border-color: var(--ink);
   color: #fff;
 }
 
-.search-filters-pill.village-home-village.is-active { background: var(--village-home-bg); border-color: var(--village-home-bg); color: var(--ink); }
-.search-filters-pill.village-builder-base.is-active { background: var(--village-builder-bg); border-color: var(--village-builder-bg); color: var(--ink); }
-.search-filters-pill.village-clan-capital.is-active { background: var(--village-capital-bg); border-color: var(--village-capital-bg); color: var(--ink); }
+.search-filters-pill.village-home-village.is-active { background: #4a8a3a; border-color: #4a8a3a; color: #fff; }
+.search-filters-pill.village-builder-base.is-active { background: #c9972f; border-color: #c9972f; color: #fff; }
+.search-filters-pill.village-clan-capital.is-active { background: #4f7fb8; border-color: #4f7fb8; color: #fff; }
 
 .search-filters-list {
   display: flex;
@@ -127,6 +151,9 @@
 }
 
 .search-filters-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
   text-align: left;
   border: none;
@@ -144,8 +171,59 @@
 }
 
 .search-filters-row.is-active {
-  background: var(--village-home-bg);
+  background: var(--filter-color);
+  color: #fff;
   font-weight: 700;
+}
+
+.explore-sidebar-footer {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+  padding: 12px var(--gap);
+  border-top: 1px solid var(--gray-light);
+}
+
+.explore-sidebar-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--gray-light);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.explore-sidebar-btn:hover:not(:disabled) {
+  border-color: var(--gray-med);
+}
+
+.explore-sidebar-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.explore-sidebar-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.explore-sidebar-btn.is-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.explore-sidebar-btn.is-mobile-only {
+  display: none;
 }
 
 .search-bar {
@@ -234,8 +312,8 @@
 
 .game-list-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: var(--gap);
+  grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+  gap: 12px;
 }
 
 .game-card {
@@ -270,7 +348,8 @@
 
 .game-card-media {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 5 / 4;
+  max-height: 120px;
   background: var(--gray-light);
 }
 
@@ -281,7 +360,7 @@
 .game-card-media img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .game-card-media-fallback {
@@ -296,16 +375,16 @@
   opacity: 0.35;
 }
 
-
 .game-card-body {
-  padding: 12px 14px 14px;
+  padding: 8px 10px 10px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
 }
 
 .game-card-name {
-  font-size: 1rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }
 
 .game-card-meta {
@@ -315,12 +394,15 @@
 }
 
 .game-card-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-family: 'Nunito Sans', sans-serif;
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 700;
   color: var(--ink);
   background: var(--gray-light);
-  padding: 2px 8px;
+  padding: 2px 7px;
   border-radius: 999px;
 }
 
@@ -328,7 +410,6 @@
   background: transparent;
   border: 1px solid var(--gray-light);
 }
-
 
 .game-list-empty {
   text-align: center;
@@ -349,35 +430,27 @@
   margin-top: 6px;
 }
 
+.explore-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.explore-filter-slot {
+  display: none;
+}
+
+.explore-toolbar-actions .game-btn {
+  padding: 8px 14px;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
 .sort-button {
   position: relative;
   font-family: 'Nunito Sans', sans-serif;
   flex-shrink: 0;
-}
-
-.sort-button-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border: 1px solid var(--gray-light);
-  border-radius: 10px;
-  background: var(--card);
-  color: var(--ink);
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.sort-button-trigger:hover {
-  border-color: var(--gray-med);
-}
-
-.sort-button-trigger:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
 }
 
 .sort-button-chevron {
@@ -392,7 +465,8 @@
   position: absolute;
   top: calc(100% + 6px);
   right: 0;
-  min-width: 180px;
+  min-width: 200px;
+  max-width: calc(100vw - 2 * var(--pad));
   background: var(--card);
   border: 1px solid var(--gray-light);
   border-radius: 10px;
@@ -446,7 +520,6 @@
   border-left-color: var(--gray-light);
 }
 
-/* In normal flow inside the page content (never fixed), so it sits under the nav and above the footer. */
 .details-panel {
   position: relative;
   height: 100%;
@@ -462,19 +535,26 @@
 
 .details-panel-close {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.45);
-  color: #fff;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #fff;
   cursor: pointer;
-  z-index: 1;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
+}
+
+.details-panel-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 .details-panel-media {
@@ -520,6 +600,46 @@
   font-weight: 700;
   color: var(--gray-med);
   margin: 2px 0 12px;
+}
+
+.details-panel-nav {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gray-light);
+}
+
+.details-nav-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--gray-light);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Nunito Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.details-nav-btn:hover:not(:disabled) {
+  border-color: var(--gray-med);
+}
+
+.details-nav-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.details-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .details-tabs {
@@ -599,6 +719,7 @@
 
 .details-stats-row dd {
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .details-description {
@@ -614,8 +735,6 @@
   color: var(--gray-med);
   font-size: 0.85rem;
 }
-
-/* ---- Pagination ---- */
 
 .pagination {
   display: flex;
@@ -690,6 +809,14 @@
 }
 
 @media (max-width: 900px) {
+  .explore-filter-slot {
+    display: block;
+  }
+
+  .explore-sidebar-close {
+    display: flex;
+  }
+
   .explore-page {
     grid-template-columns: 1fr;
     grid-template-rows: none;
@@ -697,28 +824,6 @@
     overflow: visible;
   }
 
-  .explore-mobile-bar {
-    display: flex;
-    justify-content: flex-end;
-    padding: 12px var(--pad) 0;
-  }
-
-  .explore-filter-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: 1px solid var(--gray-light);
-    background: var(--card);
-    color: var(--ink);
-    font-family: 'Nunito Sans', sans-serif;
-    font-weight: 700;
-    font-size: 0.85rem;
-    padding: 8px 14px;
-    border-radius: 10px;
-    cursor: pointer;
-  }
-
-  /* The filter drawer opens below the nav (z-index 20), never over it. */
   .explore-sidebar {
     position: fixed;
     top: var(--nav-bar-height);
@@ -735,18 +840,6 @@
   .explore-sidebar.is-open {
     transform: translateX(0);
     visibility: visible;
-  }
-
-  .explore-sidebar-close {
-    border: none;
-    background: var(--gray-light);
-    border-radius: 8px;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
   }
 
   .explore-sidebar-scrim {
@@ -769,10 +862,13 @@
   }
 
   .game-list-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   }
 
-  /* The details panel becomes a section above the results, in the page flow (not a fixed overlay). */
+  .explore-sidebar-btn.is-mobile-only {
+    display: inline-flex;
+  }
+
   .details-slot {
     order: -1;
     width: 100%;
@@ -811,9 +907,29 @@
     align-items: stretch;
   }
 
+  .explore-toolbar-actions {
+    width: 100%;
+  }
+
+  .explore-filter-slot,
+  .explore-toolbar-actions .sort-button {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .explore-toolbar-actions .game-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sort-button-menu {
+    right: 0;
+    min-width: 100%;
+  }
+
   .game-list-grid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
 
   .pagination {

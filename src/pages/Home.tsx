@@ -1,8 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  BookOpen,
+  Ban,
   Hammer,
   Heart,
   Home as HomeIcon,
@@ -13,14 +13,14 @@ import {
   Swords,
   Trophy,
   Users,
-  Zap,
 } from 'lucide-react'
 import SearchBar from '../components/search/SearchBar'
 import BaseCard from '../components/cards/BaseCard'
+import Button from '../components/common/Button'
 import LeagueCard from '../components/cards/LeagueCard'
 import PhotoBand from '../components/common/PhotoBand'
-import { leagues, ranksIntro, villages } from '../data/gameData'
-import { boosts, guideIntros, helpers, leagueGroups, magicItems } from '../data/guidesData'
+import { leagues, ranksIntro } from '../data/gameData'
+import { guideIntros, helpers, leagueGroups, magicItems, magicItemsCategories } from '../data/guidesData'
 
 const IMG = {
   forest: '/imgs/banners/forest.webp',
@@ -36,6 +36,8 @@ const IMG = {
 }
 
 type IconType = ComponentType<{ className?: string; strokeWidth?: number }>
+
+const THREE_UP = ['books', 'snacks']
 
 const facts = [
   {
@@ -71,11 +73,11 @@ const features: { Icon: IconType; title: string; text: string }[] = [
     title: 'Troops to structures',
     text: 'Browse troops, heroes, spells, pets, defenses, traps, walls, and buildings in a clean, consistent format.',
   },
-  {
-    Icon: BookOpen,
-    title: 'Learn the systems',
-    text: 'Magic items, helpers, leagues, ranks, and boosts are explained right below, no digging required.',
-  },
+    {
+    Icon: Ban,
+    title: 'No annoying ads',
+    text: 'No pop-ups, no banners, no tracking. Just the info you came for.',
+    },
   {
     Icon: Heart,
     title: 'Made by a fan',
@@ -88,10 +90,7 @@ const SECTIONS: { id: string; label: string; Icon: IconType; count: number }[] =
   { id: 'helpers', label: 'Helpers', Icon: Users, count: helpers.length },
   { id: 'leagues', label: 'Leagues', Icon: Trophy, count: leagueGroups.length },
   { id: 'ranks', label: 'Ranks', Icon: Medal, count: leagues.length },
-  { id: 'boosts', label: 'Boosts', Icon: Zap, count: boosts.length },
 ]
-
-const leaguesById = Object.fromEntries(leagues.map((l) => [l.id, l]))
 
 type GuideSectionProps = {
   id: string
@@ -123,6 +122,8 @@ function Avatar({ name, tone }: { name: string; tone: number }) {
 
 export default function Home() {
   const heroRef = useRef<HTMLElement>(null)
+  const [activeTag, setActiveTag] = useState(magicItemsCategories[0]?.tag)
+  const [selectedId, setSelectedId] = useState<string | number | null>(null)
 
   useEffect(() => {
     let ticking = false
@@ -145,6 +146,19 @@ export default function Home() {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (!(e.target as HTMLElement).closest('.guide-slot')) setSelectedId(null)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [])
+
+  const activeCategory = magicItemsCategories.find((c) => c.tag === activeTag) ?? magicItemsCategories[0]
+  const threeUp = THREE_UP.includes((activeCategory?.tag ?? '').toLowerCase())
+
+  const toggleItem = (id: string | number) => setSelectedId((prev) => (prev === id ? null : id))
 
   return (
     <main className="home page">
@@ -181,7 +195,6 @@ export default function Home() {
         <div className="glass-grid">
           {facts.map((f) => (
             <article className="glass-card" key={f.title}>
-           
               <h3>{f.title}</h3>
               <p>{f.text}</p>
             </article>
@@ -227,20 +240,46 @@ export default function Home() {
       </section>
 
       <GuideSection id="magic-items" title="Magic Items" intro={guideIntros.magicItems} image={IMG.adventure}>
-        <div className="guides-grid guides-grid-center">
-          {magicItems.map((item, i) => (
-            <BaseCard key={item.id} className="guide-card">
-              {item.image ? (
-                <img className="guide-img" src={item.image} alt="" loading="lazy" />
-              ) : (
-                <Avatar name={item.name} tone={i} />
-              )}
-              <h3>{item.name}</h3>
-        
-              <p>{item.summary}</p>
-            </BaseCard>
+        <div className="magic-sort">
+          {magicItemsCategories.map((c) => (
+            <Button
+              key={c.tag}
+              label={c.tag}
+              color={c.tag === activeCategory?.tag ? '#c9972f' : '#5F6368'}
+              onClick={() => {
+                setActiveTag(c.tag)
+                setSelectedId(null)
+              }}
+            />
           ))}
         </div>
+
+        {activeCategory && (
+          <div className={`guides-grid guides-grid-center ${threeUp ? 'guides-three-up' : ''}`}>
+            {activeCategory.items.map((item) => (
+              <div
+                key={item.id}
+                className={`guide-slot ${selectedId === item.id ? 'is-selected' : ''}`}
+                role="button"
+                tabIndex={0}
+                aria-pressed={selectedId === item.id}
+                onClick={() => toggleItem(item.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    toggleItem(item.id)
+                  }
+                }}
+              >
+                <BaseCard className="guide-card">
+                  <img className="guide-watermark" src={`/${item.image}`} alt="" aria-hidden="true" loading="lazy" />
+                  <h3>{item.name}</h3>
+                  <p>{item.description}</p>
+                </BaseCard>
+              </div>
+            ))}
+          </div>
+        )}
       </GuideSection>
 
       <GuideSection id="helpers" title="Helpers" intro={guideIntros.helpers} image={IMG.chaos} alt>
@@ -264,25 +303,6 @@ export default function Home() {
             <BaseCard key={group.id} className="league-group">
               <h3>{group.name}</h3>
               <p>{group.summary}</p>
-              <ul className="league-group-members">
-                {group.leagueIds.map((leagueId) => {
-                  const league = leaguesById[leagueId]
-                  if (!league) return null
-                  return (
-                    <li key={league.id}>
-                      <img
-                        src={league.image}
-                        alt=""
-                        loading="lazy"
-                        onError={(e) => {
-                          e.currentTarget.style.visibility = 'hidden'
-                        }}
-                      />
-                      <span>{league.name}</span>
-                    </li>
-                  )
-                })}
-              </ul>
             </BaseCard>
           ))}
         </div>
@@ -299,20 +319,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <GuideSection id="boosts" title="Boosts" intro={guideIntros.boosts} image={IMG.sky} alt>
-        <div className="guides-list">
-          {boosts.map((boost) => (
-            <BaseCard key={boost.id} className="guide-row guide-boost">
-              <span className="guide-scope">{boost.scope}</span>
-              <div className="guide-row-body">
-                <h3>{boost.name}</h3>
-                <p>{boost.summary}</p>
-              </div>
-            </BaseCard>
-          ))}
-        </div>
-      </GuideSection>
 
       <PhotoBand
         image={IMG.forest}

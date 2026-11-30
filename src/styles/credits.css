@@ -24,12 +24,14 @@
   margin-bottom: 0;
 }
 
+
 .font-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .font-meta .chip {
@@ -182,3 +184,6 @@
   }
 }
 
+.page-section-inner .font-card .font-designer {
+  min-height: calc(1.5em * 2);
+}

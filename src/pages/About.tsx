@@ -116,7 +116,7 @@ export default function About() {
         <div className="page-section-inner page-section-inner-wide">
           <h2>Meet the Developer</h2>
           <div className="panel profile-card">
-            <img className="developer-photo" src="/imgs/profile.webp" alt="Renier Jhon Tambogon" />
+            <img className="developer-photo" src="/imgs/dev.webp" alt="Renier Tambogon" />
             <div className="developer-text">
               <h3 className="profile-name">Renier Tambogon</h3>
               <p className="profile-alias">online as kalabasaa</p>
@@ -142,8 +142,8 @@ export default function About() {
           </p>
           <dl className="fact-grid">
             <div className="panel fact"><dt>Name</dt><dd>Renier Jhon Tambogon</dd></div>
-            <div className="panel fact"><dt>Online alias</dt><dd>kalabasaa</dd></div>
-            <div className="panel fact"><dt>Field</dt><dd>Web and Software Development</dd></div>
+            <div className="panel fact"><dt>username</dt><dd>kalabasaa</dd></div>
+            <div className="panel fact"><dt>Field</dt><dd>Web Software Development</dd></div>
             <div className="panel fact"><dt>Education</dt><dd>BS Information Technology</dd></div>
           </dl>
         </div>

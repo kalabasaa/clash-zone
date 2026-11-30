@@ -4,6 +4,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from '../pages/Home'
 import Army from '../pages/Army'
 import Structures from '../pages/Structures'
+import Guides from '../pages/Guides'
 import About from '../pages/About'
 import Credits from '../pages/Credits'
 import ErrorPage from '../components/utils/ErrorPage'
@@ -27,10 +28,12 @@ export default function AppRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/army" element={<Army />} />
         <Route path="/structures" element={<Structures />} />
+        <Route path="/guides" element={<Guides />} />
         <Route path="/about" element={<About />} />
         <Route path="/credits" element={<Credits />} />
+        
 
-        <Route path="/guides" element={<Navigate to="/#guides" replace />} />
+      
         <Route path="/home" element={<Navigate to="/" replace />} />
         <Route path="/explore" element={<Navigate to="/army" replace />} />
         <Route path="/terms" element={<Navigate to="/about#terms" replace />} />

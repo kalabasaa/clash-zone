@@ -4,11 +4,12 @@
   gap: clamp(20px, 4vw, 36px);
   align-items: start;
   padding: clamp(18px, 3vw, 28px);
+  height: auto;
 }
 
 .developer-photo {
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 3 / 4;
   object-fit: cover;
   object-position: center top;
   border-radius: 20px;
