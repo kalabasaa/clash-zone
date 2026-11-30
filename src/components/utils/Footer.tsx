@@ -5,6 +5,7 @@ const exploreLinks = [
   { to: '/', label: 'Home' },
   { to: '/army', label: 'Army' },
   { to: '/structures', label: 'Structures' },
+  { to: '/guides', label: 'guides' },
   { to: '/about', label: 'About' },
   { to: '/credits', label: 'Credits' },
 ]

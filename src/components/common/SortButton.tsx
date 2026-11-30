@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDownAZ, ArrowUpAZ, ChevronDown } from 'lucide-react'
+import Button from './Button'
 
 export type SortDirection = 'asc' | 'desc'
 
@@ -48,17 +49,15 @@ export function SortButton<T extends string>({ options, value, direction, onChan
 
   return (
     <div className="sort-button" ref={rootRef}>
-      <button
-        type="button"
-        className="sort-button-trigger"
-        aria-haspopup="listbox"
-        aria-expanded={open}
+      <Button
+        label={`Sort: ${activeOption?.label ?? 'Sort'}`}
+        color="#c9972f"
+        icon={direction === 'asc' ? <ArrowUpAZ size={14} /> : <ArrowDownAZ size={14} />}
+        iconEnd={<ChevronDown size={14} className={`sort-button-chevron ${open ? 'is-open' : ''}`} />}
+        ariaHasPopup="listbox"
+        ariaExpanded={open}
         onClick={() => setOpen((o) => !o)}
-      >
-        {direction === 'asc' ? <ArrowUpAZ size={16} /> : <ArrowDownAZ size={16} />}
-        <span>{activeOption?.label ?? 'Sort'}</span>
-        <ChevronDown size={14} className={`sort-button-chevron ${open ? 'is-open' : ''}`} />
-      </button>
+      />
 
       {open && (
         <ul className="sort-button-menu" role="listbox">
@@ -74,9 +73,7 @@ export function SortButton<T extends string>({ options, value, direction, onChan
                   onClick={() => selectOption(option.value)}
                 >
                   <span>{option.label}</span>
-                  {isActive && (
-                    direction === 'asc' ? <ArrowUpAZ size={14} /> : <ArrowDownAZ size={14} />
-                  )}
+                  {isActive && (direction === 'asc' ? <ArrowUpAZ size={14} /> : <ArrowDownAZ size={14} />)}
                 </button>
               </li>
             )

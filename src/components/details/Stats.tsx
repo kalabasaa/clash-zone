@@ -7,11 +7,11 @@ type StatsProps = {
 
 /**
  * Numerical stats only. Shows level-independent `entry.stats` plus, when the entry has per-level data,
- * the stats of the selected level. Starts on the highest available level.
+ * the stats of the selected level. Starts on level 1.
  */
 export function Stats({ entry }: StatsProps) {
   const levels = entry.levels ?? []
-  const [levelIndex, setLevelIndex] = useState(Math.max(levels.length - 1, 0))
+  const [levelIndex, setLevelIndex] = useState(0)
 
   const selectedLevel = levels[levelIndex]
   const rows = [...(entry.stats ?? []), ...(selectedLevel?.stats ?? [])]

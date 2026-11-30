@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { SlidersHorizontal } from 'lucide-react'
 import { SearchPanel } from '../search/SearchPanel'
 import { GameList } from '../search/GameList'
+import Button from '../common/Button'
 import { SortButton, type SortOption } from '../common/SortButton'
 import { Pagination } from '../common/Pagination'
 import { DetailsPanel } from '../details/DetailsPanel'
@@ -20,7 +21,6 @@ const DEFAULT_PAGE_SIZE = 12
 const MOBILE_QUERY = '(max-width: 900px)'
 
 export type ExploreLayoutProps = {
-  /** Page name, e.g. "Army". Shown in the toolbar heading. */
   title: string
   searchPlaceholder: string
   villages: Village[]
@@ -29,13 +29,6 @@ export type ExploreLayoutProps = {
   pageSize?: number
 }
 
-/**
- * Shared Explore interface for the Army and Structures pages. The pages own their data and category
- * configuration; this component owns search, filters, sorting, pagination and the details panel.
- *
- * It is re-keyed on the `village` / `category` query params so that a deep link from the Home page
- * applies even when the page is already mounted.
- */
 export function ExploreLayout(props: ExploreLayoutProps) {
   const [searchParams] = useSearchParams()
   return <ExploreContent key={searchParams.toString()} {...props} />
@@ -56,7 +49,6 @@ function ExploreContent({
   const villageNames = useMemo(() => Object.fromEntries(villages.map((v) => [v.id, v.name])), [villages])
   const categoryLabels = useMemo(() => Object.fromEntries(categories.map((c) => [c.id, c.label])), [categories])
 
-  // Deep-link values are only honoured when they exist on this page.
   const initialVillageId = searchParams.get('village')
   const initialCategoryId = searchParams.get('category')
   const validVillage = initialVillageId && villagesById[initialVillageId] ? initialVillageId : null
@@ -84,7 +76,6 @@ function ExploreContent({
     [categories, selectedVillageId],
   )
 
-  // Any change to what is being shown sends the user back to page 1.
   const handleSearch = (value: string) => {
     setSearchTerm(value)
     setPage(1)
@@ -130,7 +121,7 @@ function ExploreContent({
   }, [entries, searchTerm, selectedVillageId, selectedCategoryId, sortKey, sortDirection, villageNames, categoryLabels])
 
   const totalPages = Math.max(1, Math.ceil(sortedEntries.length / pageSize))
-  // Clamped as a safety net so the page can never be out of range, whatever the filters did.
+
   const currentPage = Math.min(page, totalPages)
   const pageEntries = sortedEntries.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
@@ -145,16 +136,21 @@ function ExploreContent({
 
   const handleSelectEntry = (entry: GameEntry) => {
     setSelectedEntry(entry)
-    // On small screens the panel sits above the results, so bring it into view.
+
     if (window.matchMedia(MOBILE_QUERY).matches) {
       window.requestAnimationFrame(() => detailsRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
     }
   }
 
+  const selectedIndex = selectedEntry
+    ? sortedEntries.findIndex((e) => e.villageId === selectedEntry.villageId && e.categoryId === selectedEntry.categoryId && e.id === selectedEntry.id)
+    : -1
+  const prevEntry = selectedIndex > 0 ? sortedEntries[selectedIndex - 1] : undefined
+  const nextEntry = selectedIndex >= 0 && selectedIndex < sortedEntries.length - 1 ? sortedEntries[selectedIndex + 1] : undefined
+
   const contextTitle = selectedVillageId ? villagesById[selectedVillageId]?.name : `All ${title}`
   const contextSubtitle = selectedCategoryId ? categoriesById[selectedCategoryId]?.label : null
 
-  // Close the mobile filter drawer with Escape.
   useEffect(() => {
     if (!isSidebarOpen) return
     const onKey = (e: KeyboardEvent) => {
@@ -166,13 +162,6 @@ function ExploreContent({
 
   return (
     <div className="explore-page">
-      <div className="explore-mobile-bar">
-        <button type="button" className="explore-filter-toggle" onClick={() => setIsSidebarOpen(true)}>
-          <SlidersHorizontal size={16} />
-          Filters
-        </button>
-      </div>
-
       <SearchPanel
         heading="Explore"
         isOpen={isSidebarOpen}
@@ -202,7 +191,20 @@ function ExploreContent({
                 {sortedEntries.length} {sortedEntries.length === 1 ? 'entry' : 'entries'}
               </p>
             </div>
-            <SortButton options={SORT_OPTIONS} value={sortKey} direction={sortDirection} onChange={handleSort} />
+
+            <div className="explore-toolbar-actions">
+              <div className="explore-filter-slot">
+                <Button
+                  label="Filters"
+                  color="#4a8a3a"
+                  icon={<SlidersHorizontal size={14} />}
+                  ariaHasPopup="dialog"
+                  ariaExpanded={isSidebarOpen}
+                  onClick={() => setIsSidebarOpen(true)}
+                />
+              </div>
+              <SortButton options={SORT_OPTIONS} value={sortKey} direction={sortDirection} onChange={handleSort} />
+            </div>
           </div>
 
           <GameList
@@ -230,6 +232,8 @@ function ExploreContent({
               village={villagesById[selectedEntry.villageId]}
               category={categoriesById[selectedEntry.categoryId]}
               onClose={() => setSelectedEntry(null)}
+              onPrev={prevEntry ? () => setSelectedEntry(prevEntry) : undefined}
+              onNext={nextEntry ? () => setSelectedEntry(nextEntry) : undefined}
             />
           )}
         </div>

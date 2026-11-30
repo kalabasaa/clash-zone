@@ -1,4 +1,4 @@
-import { X } from 'lucide-react'
+import { Check, RotateCcw, X } from 'lucide-react'
 import type { Village } from '../../data/gameData'
 import { SearchBar } from './SearchBar'
 import { SearchFilters } from './SearchFilters'
@@ -36,6 +36,14 @@ export function SearchPanel({
   selectedCategoryId,
   onSelectCategory,
 }: SearchPanelProps) {
+  const hasFilters = Boolean(searchValue) || selectedVillageId !== null || selectedCategoryId !== null
+
+  const handleReset = () => {
+    onSearchChange('')
+    onSelectVillage(null)
+    onSelectCategory(null)
+  }
+
   return (
     <aside className={`explore-sidebar ${isOpen ? 'is-open' : ''}`} aria-label={`${heading} filters`}>
       <div className="explore-sidebar-header">
@@ -56,6 +64,16 @@ export function SearchPanel({
           selectedCategoryId={selectedCategoryId}
           onSelectCategory={onSelectCategory}
         />
+      </div>
+      <div className="explore-sidebar-footer">
+        <button type="button" className="explore-sidebar-btn" onClick={handleReset} disabled={!hasFilters}>
+          <RotateCcw size={14} />
+          Reset
+        </button>
+        <button type="button" className="explore-sidebar-btn is-primary is-mobile-only" onClick={onClose}>
+          <Check size={14} />
+          Done
+        </button>
       </div>
     </aside>
   )

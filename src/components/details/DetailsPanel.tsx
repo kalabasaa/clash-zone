@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Category, GameEntry, Village } from '../../data/gameData'
 import { DetailsTabs } from './DetailsTabs'
 import { Stats } from './Stats'
@@ -10,6 +10,8 @@ type DetailsPanelProps = {
   village?: Village
   category?: Pick<Category, 'label'>
   onClose: () => void
+  onPrev?: () => void
+  onNext?: () => void
 }
 
 const TABS = [
@@ -17,7 +19,7 @@ const TABS = [
   { id: 'details', label: 'Details' },
 ]
 
-export function DetailsPanel({ entry, village, category, onClose }: DetailsPanelProps) {
+export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext }: DetailsPanelProps) {
   const [activeTab, setActiveTab] = useState('stats')
   const [imgFailed, setImgFailed] = useState(false)
 
@@ -52,6 +54,17 @@ export function DetailsPanel({ entry, village, category, onClose }: DetailsPanel
           aria-labelledby={`details-tab-${activeTab}`}
         >
           {activeTab === 'stats' ? <Stats entry={entry} /> : <Details entry={entry} />}
+        </div>
+
+        <div className="details-panel-nav">
+          <button type="button" className="details-nav-btn" onClick={onPrev} disabled={!onPrev}>
+            <ChevronLeft size={16} />
+            Previous
+          </button>
+          <button type="button" className="details-nav-btn" onClick={onNext} disabled={!onNext}>
+            Next
+            <ChevronRight size={16} />
+          </button>
         </div>
       </div>
     </div>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { GameEntry } from '../../data/gameData'
+import { categoryIcon, villageIcon } from '../common/exploreIcons'
 
 type GameCardProps = {
   entry: GameEntry
@@ -12,6 +13,8 @@ type GameCardProps = {
 /** Deliberately simple: image, name, village and category. Everything else lives in the details panel. */
 export function GameCard({ entry, villageName, categoryLabel, isSelected, onClick }: GameCardProps) {
   const [imgFailed, setImgFailed] = useState(false)
+  const CategoryIcon = categoryIcon(entry.categoryId)
+  const VillageIcon = villageIcon(entry.villageId)
 
   return (
     <article
@@ -44,8 +47,18 @@ export function GameCard({ entry, villageName, categoryLabel, isSelected, onClic
       <div className="game-card-body">
         <h3 className="game-card-name">{entry.name}</h3>
         <div className="game-card-meta">
-          {categoryLabel && <span className="game-card-tag">{categoryLabel}</span>}
-          {villageName && <span className="game-card-tag game-card-tag-village">{villageName}</span>}
+          {categoryLabel && (
+            <span className="game-card-tag">
+              <CategoryIcon size={11} />
+              {categoryLabel}
+            </span>
+          )}
+          {villageName && (
+            <span className="game-card-tag game-card-tag-village">
+              <VillageIcon size={11} />
+              {villageName}
+            </span>
+          )}
         </div>
       </div>
     </article>
