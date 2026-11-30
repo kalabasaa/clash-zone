@@ -1,4 +1,4 @@
-
+import { magicItems as getMagicItems } from 'clash-of-clans-data';
 
 export const guidesDataStatus = {
   isPlaceholder: true,
@@ -20,12 +20,6 @@ export type LeagueGroup = {
   leagueIds: string[]
 }
 
-export type BoostItem = {
-  id: string
-  name: string
-  scope: string
-  summary: string
-}
 
 export const guideIntros = {
   magicItems:
@@ -36,16 +30,33 @@ export const guideIntros = {
   ranks: '',
   boosts: 'Boosts temporarily speed something up. Pick the one that matches the bottleneck you are facing.',
 }
-
-export const magicItems: GuideItem[] = [
-  { id: 'book-of-building', name: 'Book of Building', tag: 'Book', summary: 'Placeholder: speeds up construction work in your village.' },
-  { id: 'book-of-fighting', name: 'Book of Fighting', tag: 'Book', summary: 'Placeholder: speeds up troop research.' },
-  { id: 'book-of-spells', name: 'Book of Spells', tag: 'Book', summary: 'Placeholder: speeds up spell research.' },
-  { id: 'book-of-heroes', name: 'Book of Heroes', tag: 'Book', summary: 'Placeholder: speeds up hero upgrades.' },
-  { id: 'rune-of-gold', name: 'Rune of Gold', tag: 'Rune', summary: 'Placeholder: tops up your Gold storage.' },
-  { id: 'rune-of-elixir', name: 'Rune of Elixir', tag: 'Rune', summary: 'Placeholder: tops up your Elixir storage.' },
-  { id: 'rune-of-dark-elixir', name: 'Rune of Dark Elixir', tag: 'Rune', summary: 'Placeholder: tops up your Dark Elixir storage.' },
+/*
+magicItems().books().get(); // all books (Book of Heroes, etc.)
+magicItems().hammers().get(); // Hammer of Building, Fighting, Spells
+magicItems().potions().get(); // all potions
+magicItems().snacks().get(); // all snacks
+magicItems().utilities().get(); // all utility items
+*/
+export const magicItemsCategories = [
+  { tag: 'Books', items: getMagicItems().books().get() },
+  { tag: 'Hammers', items: getMagicItems().hammers().get() },
+  { tag: 'Potions', items: getMagicItems().potions().get() },
+  { tag: 'Snacks', items: getMagicItems().snacks().get() },
+  { tag: 'Utilities', items: getMagicItems().utilities().get() }
 ]
+
+export const magicItems: GuideItem[] = magicItemsCategories.flatMap(
+  ({ tag, items }) =>
+    items.map(({ id, name, description, image }) => ({
+      id,
+      name,
+      tag,
+      summary: description,
+      image: `/${image}`,
+    }))
+);
+
+
 
 export const helpers: GuideItem[] = [
   { id: 'builders-apprentice', name: "Builder's Apprentice", tag: 'Construction', summary: 'Placeholder: assists your builders so upgrades finish sooner.' },
@@ -75,9 +86,4 @@ export const leagueGroups: LeagueGroup[] = [
   },
 ]
 
-export const boosts: BoostItem[] = [
-  { id: 'clock-tower', name: 'Clock Tower Boost', scope: 'Builder Base', summary: 'Placeholder: temporarily speeds up Builder Base activity.' },
-  { id: 'builder-potion', name: 'Builder Potion', scope: 'Home Village', summary: 'Placeholder: temporarily speeds up your builders.' },
-  { id: 'research-potion', name: 'Research Potion', scope: 'Home Village', summary: 'Placeholder: temporarily speeds up research.' },
-  { id: 'training-potion', name: 'Training Potion', scope: 'Home Village', summary: 'Placeholder: temporarily speeds up army production.' },
-]
+
