@@ -32,6 +32,7 @@ export type LevelStats = {
   level: number
   stats: FieldRow[]
   image?: string
+  imageFallbacks?: string[]
   images?: Record<string, string>
 }
 
@@ -41,6 +42,9 @@ export type GameEntry = {
   villageId: string
   categoryId: string
   image: string
+  portrait?: string
+  imageFit?: 'native'
+  imageFallbacks?: string[]
   description?: string
   requirement?: string
   stats?: FieldRow[]
@@ -443,6 +447,7 @@ const structureSources: CategorySource[] = [
 
 export const armyCategoryIds = [
   'troops',
+  'seasonal-troops',
   'heroes',
   'hero-equipment',
   'guardians',
@@ -458,21 +463,181 @@ export const structureCategoryIds = [
   'walls',
 ] as const
 
-export const gameEntries: GameEntry[] = structureSources.flatMap(source =>
-  collectItems(source.provider, source.methods).map(item =>
-    mapGameEntry(
-      item,
-      source.villageId,
-      source.categoryId
-    )
+// ---------------------------------------------------------------------------
+// Structure images
+// Real layout: /assets/structures/<village>/<group>/<item>/normal/level-<n>.webp
+// Only folders that exist today are listed. This block must stay above
+// `gameEntries`, which uses it while the module loads.
+// ---------------------------------------------------------------------------
+
+// group '' = the item sits directly under the village folder
+const STRUCTURE_GROUPS: Record<string, Record<string, string[]>> = {
+  'home-village': {
+    '': ['town-hall'],
+    'army-buildings': [
+      'army-camp', 'barracks', 'blacksmith', 'bobs-hut', 'dark-barracks',
+      'dark-spell-factory', 'helper-hut', 'hero-hall', 'laboratory',
+      'pet-house', 'spell-factory', 'workshop',
+    ],
+    'crafted-defenses': [
+      'air-bombs', 'bomb-hive', 'cake-a-pult', 'crusher-mortar', 'flame-spinner',
+      'hero-bell', 'hero-hunter', 'hook-tower', 'hot-candle', 'lava-launcher',
+      'light-beam', 'roaster',
+    ],
+    defenses: [
+      'air-defense', 'air-sweeper', 'archer-tower', 'bomb-tower', 'builders-hut',
+      'cannon', 'crafting-station', 'eagle-artillery', 'firespitter',
+      'hidden-tesla', 'inferno-tower', 'monolith', 'mortar',
+      'multi-archer-tower', 'multi-gear-tower', 'revenge-tower',
+      'ricochet-cannon', 'scattershot', 'spell-tower', 'super-wizard-tower',
+      'wizard-tower', 'x-bow',
+    ],
+    'resource-buildings': [
+      'clan-castle', 'dark-elixir-drill', 'dark-elixir-storage',
+      'elixir-collector', 'elixir-storage', 'gold-mine', 'gold-storage',
+    ],
+    traps: [
+      'air-bomb', 'bomb', 'giant-bomb', 'giga-bomb', 'seeking-air-mine',
+      'skeleton-trap', 'spring-trap', 'tornado-trap',
+    ],
+    walls: ['wall'],
+  },
+  'builder-base': {
+    '': ['builder-hall'],
+    'army-buildings': [
+      'army-camp', 'battle-copter-altar', 'battle-machine-altar',
+      'builder-barracks', 'healing-hut', 'reinforcement-camp', 'star-laboratory',
+    ],
+    defenses: [
+      'air-bombs', 'archer-tower', 'cannon', 'crusher', 'double-cannon',
+      'firecrackers', 'giant-cannon', 'guard-post', 'hidden-tesla',
+      'lava-launcher', 'mega-tesla', 'multi-mortar', 'ottos-outpost',
+      'roaster', 'x-bow',
+    ],
+    'resource-buildings': [
+      'bob-control', 'elixir-collector', 'elixir-storage', 'gem-mine',
+      'gold-mine', 'gold-storage',
+    ],
+    traps: ['mega-mine', 'mine', 'push-trap', 'spring-trap'],
+    walls: ['wall'],
+  },
+  'clan-capital': {
+    'army-buildings': ['army-camp', 'spell-storage'],
+    'army-buildings/barracks': [
+      'battle-ram-barracks', 'flying-fortress-yard', 'hog-raider-barracks',
+      'inferno-dragon-barracks', 'mega-sparky-workshop', 'minion-barracks',
+      'mountain-golem-quarry', 'power-pekka-barracks', 'raid-cart-barracks',
+      'rocket-balloon-barracks', 'skeleton-barrel-barracks',
+      'sneaky-archer-barracks', 'super-barbarian-barracks',
+      'super-dragon-barracks', 'super-giant-barracks', 'super-miner-barracks',
+      'super-wizard-barracks',
+    ],
+    'army-buildings/spell-factories': [
+      'endless-haste-spell-factory', 'frost-spell-factory',
+      'graveyard-spell-factory', 'heal-spell-factory', 'jump-spell-factory',
+      'lightning-spell-factory', 'rage-spell-factory',
+    ],
+    defenses: [
+      'air-bombs', 'air-defense', 'blast-bow', 'bomb-tower', 'cannon', 'crusher',
+      'giant-cannon', 'goblin-thrower', 'hidden-mega-tesla', 'inferno-tower',
+      'mini-minion-hive', 'multi-cannon', 'multi-mortar', 'raid-cart-post',
+      'rapid-rockets', 'reflector', 'rocket-artillery', 'spear-thrower',
+      'super-dragon-post', 'super-giant-post', 'super-wizard-tower',
+    ],
+    halls: ['capital-hall', 'district-hall'],
+    traps: ['log-trap', 'mega-mine', 'mine', 'spear-trap', 'zap-trap'],
+    walls: ['wall'],
+  },
+}
+
+// dataset slug -> folder slug, where the names differ (key: "<village>/<slug>")
+const STRUCTURE_ALIASES: Record<string, string> = {
+  'builder-base/botos-shack': 'bob-control', // assumption, please verify
+}
+
+// folders whose level files sit directly in the item folder (no /normal)
+const FLAT_STRUCTURES = new Set(['home-village/wall'])
+
+const STRUCTURE_FOLDERS = new Map<string, string>()
+for (const [village, groups] of Object.entries(STRUCTURE_GROUPS)) {
+  for (const [group, slugs] of Object.entries(groups)) {
+    for (const folderSlug of slugs) {
+      STRUCTURE_FOLDERS.set(
+        `${village}/${folderSlug}`,
+        [group, folderSlug].filter(Boolean).join('/')
+      )
+    }
+  }
+}
+
+function structureSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/['’.]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}
+
+const warnedStructures = new Set<string>()
+
+function structureBase(village: string, category: string, name: string): string {
+  const raw = structureSlug(name)
+  const id = STRUCTURE_ALIASES[`${village}/${raw}`] ?? raw
+  const folder = STRUCTURE_FOLDERS.get(`${village}/${id}`)
+
+  if (!folder) {
+    const key = `${village}/${raw}`
+    if (!warnedStructures.has(key)) {
+      warnedStructures.add(key)
+      console.warn(`structure images: no folder for "${name}" (${key})`)
+    }
+    return `/assets/structures/${village}/${category}/${raw}/normal`
+  }
+
+  const variant = FLAT_STRUCTURES.has(`${village}/${id}`) ? '' : '/normal'
+  return `/assets/structures/${village}/${folder}${variant}`
+}
+
+function structureLevelImages(
+  item: { village: string; category: string; name: string },
+  level: number
+) {
+  const base = structureBase(item.village, item.category, item.name)
+  const lower = Array.from(
+    { length: Math.max(0, Math.min(level - 1, 8)) },
+    (_, i) => `${base}/level-${level - 1 - i}.webp`
   )
-)
+
+  return {
+    image: `${base}/level-${level}.webp`,
+    imageFallbacks: level > 1 ? [...new Set([...lower, `${base}/level-1.webp`])] : [],
+  }
+}
+
+export const gameEntries: GameEntry[] = structureSources
+  .filter(source => source.villageId === 'clan-capital')
+  .flatMap(source =>
+    collectItems(source.provider, source.methods).map(item => {
+      const entry = mapGameEntry(item, source.villageId, source.categoryId)
+      const ref = { village: entry.villageId, category: entry.categoryId, name: entry.name }
+
+      return {
+        ...entry,
+        image: structureLevelImages(ref, entry.levels?.[0]?.level ?? 1).image,
+        levels: entry.levels?.map(level => ({
+          ...level,
+          ...structureLevelImages(ref, level.level),
+        })),
+      }
+    })
+  )
 
 const categoryLabels: Record<string, string> = {
   troops: 'Troops',
   heroes: 'Heroes',
   'hero-equipment': 'Hero Equipment',
   guardians: 'Guardians',
+  'seasonal-troops': 'Seasonal Troops',
   pets: 'Pets',
   spells: 'Spells',
   'siege-machines': 'Siege Machines',
@@ -488,13 +653,7 @@ export function buildExploreCategories(
   return ids.map(id => ({
     id,
     label: categoryLabels[id] ?? id,
-    villageIds: isArmyCategory(id)
-      ? villagesWithItems(id)
-      : villages
-          .filter(village =>
-            village.categories.some(category => category.id === id)
-          )
-          .map(village => village.id),
+    villageIds: villagesWithItems(id),
   }))
 }
 
@@ -503,7 +662,7 @@ export function entriesInCategories(
 ): GameEntry[] {
   const wanted = new Set<string>(ids)
 
-  return [...armyEntries(), ...gameEntries].filter(entry =>
+  return allEntries().filter(entry =>
     wanted.has(entry.categoryId)
   )
 }
@@ -663,9 +822,60 @@ function toLevelInfo(raw: JsonLevel, upgradeResource?: string): LevelInfo {
   })
 }
 
-const itemImage = (village: VillageId, category: string, id: string): string => {
-  const group = ['buildings', 'defenses', 'traps', 'walls'].includes(category) ? 'structures' : 'army'
-  return `/assets/${group}/${village}/${category}/${id}.webp`
+const assetName = (name: string): string =>
+  name
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/ /g, '_')
+    .replace(/[.?]/g, '')
+
+const FLAT_IMAGE_CATEGORIES = ['hero-equipment', 'spells']
+
+const capitalSpellFile = (name: string): string =>
+  name
+    .replace(/\s*spell$/i, '')
+    .replace(/^healing$/i, 'Heal')
+    .trim()
+    .replace(/\s+/g, '_')
+
+function armyImages(village: string, category: string, name: string): { image: string; portrait?: string } {
+  const folder = category === 'seasonal-troops' ? 'troops' : category
+  const base = `/assets/army/${village}/${folder}`
+
+  if (village === 'clan-capital' && category === 'spells') return { image: `${base}/${capitalSpellFile(name)}.png` }
+
+  const file = assetName(name)
+  if (FLAT_IMAGE_CATEGORIES.includes(category)) return { image: `${base}/${file}.webp` }
+  return { image: `${base}/${file}/icon.webp`, portrait: `${base}/${file}/portrait.webp` }
+}
+
+const IMAGE_VILLAGES = ['home-village', 'clan-capital', 'builder-base']
+
+function alternateImages(village: string, category: string, name: string): string[] {
+  const names = [name, name.replace(/s$/i, '')]
+  const categories = category === 'siege-machines' || category === 'seasonal-troops' ? ['troops'] : [category]
+
+  return IMAGE_VILLAGES.flatMap(other =>
+    categories.flatMap(cat =>
+      names.map(candidate => armyImages(other, cat, candidate).image)
+    )
+  ).filter(path => path !== armyImages(village, category, name).image)
+}
+
+const STRUCTURE_CATEGORIES = ['buildings', 'defenses', 'traps', 'walls']
+
+const isStructureCategory = (category: string) => STRUCTURE_CATEGORIES.includes(category)
+
+// Dataset items shown under a different category than the dataset gives them.
+// (Image folders are resolved by name in the structure images block above.)
+const STRUCTURE_OVERRIDES: Record<string, { category?: string }> = {
+  'builder-base/Guard Post': { category: 'defenses' },
+  'builder-base/Air Bombs': { category: 'traps' },
+}
+
+const itemImage = (village: VillageId, category: string, name: string): string => {
+  if (isStructureCategory(category)) return structureLevelImages({ village, category, name }, 1).image
+  return armyImages(village, category, name).image
 }
 
 function toItem(raw: JsonItem, category: string, id: string): GameItem {
@@ -678,7 +888,7 @@ function toItem(raw: JsonItem, category: string, id: string): GameItem {
     description: (raw.info ?? '').replace(/\\n/g, ' ').replace(/\s+/g, ' ').trim(),
     village,
     category,
-    image: itemImage(village, category, id),
+    image: itemImage(village, category, raw.name),
     upgradeResource: raw.upgrade_resource,
     productionBuilding: raw.production_building,
     productionBuildingLevel: raw.production_building_level,
@@ -715,7 +925,7 @@ function buildCatalog(): GameItem[] {
   }
 
   for (const raw of dataset.troops ?? []) {
-    add(raw, raw.production_building === 'Workshop' ? 'siege-machines' : 'troops')
+    add(raw, raw.production_building === 'Workshop' ? 'siege-machines' : raw.is_seasonal ? 'seasonal-troops' : 'troops')
   }
   for (const raw of dataset.heroes ?? []) add(raw, 'heroes')
   for (const raw of dataset.equipment ?? []) add(raw, 'hero-equipment')
@@ -724,7 +934,8 @@ function buildCatalog(): GameItem[] {
   for (const raw of dataset.spells ?? []) add(raw, 'spells')
   for (const raw of dataset.traps ?? []) add(raw, 'traps')
   for (const raw of dataset.buildings ?? []) {
-    add(raw, raw.type === 'Defense' ? 'defenses' : raw.type === 'Wall' ? 'walls' : 'buildings')
+    const override = STRUCTURE_OVERRIDES[`${villageFromRaw(raw.village)}/${raw.name}`]
+    add(raw, override?.category ?? (raw.type === 'Defense' ? 'defenses' : raw.type === 'Wall' ? 'walls' : 'buildings'))
   }
 
   return items
@@ -747,6 +958,8 @@ export const getTroops = (village: VillageId) => itemsIn('troops', village)
 export const getTroop = (id: string, village: VillageId) => findItem('troops', id, village)
 export const getTroopLevel = (id: string, village: VillageId, level: number) =>
   levelOf(getTroop(id, village), level)
+
+export const getSeasonalTroops = (village: VillageId) => itemsIn('seasonal-troops', village)
 
 export const getHeroes = (village: VillageId) => itemsIn('heroes', village)
 export const getHero = (id: string, village: VillageId) => findItem('heroes', id, village)
@@ -784,10 +997,12 @@ export const getWall = (id: string, village: VillageId) => findItem('walls', id,
 const isArmyCategory = (id: string) => (armyCategoryIds as readonly string[]).includes(id)
 
 const villagesWithItems = (category: string): string[] =>
-  villages.filter(village => itemsIn(category, village.id as VillageId).length > 0).map(village => village.id)
+  villages
+    .filter(village => allEntries().some(entry => entry.villageId === village.id && entry.categoryId === category))
+    .map(village => village.id)
 
 export const armyVillages = (): Village[] =>
-  villages.filter(village => armyCategoryIds.some(id => itemsIn(id, village.id as VillageId).length > 0))
+  villages.filter(village => armyEntries().some(entry => entry.villageId === village.id))
 
 const format = (value: number) => value.toLocaleString('en-US')
 
@@ -814,6 +1029,8 @@ function levelRows(item: GameItem, level: LevelInfo): FieldRow[] {
   return rowsOf([
     ['Hitpoints', level.hitpoints ? withMax(level.hitpoints, last?.hitpoints) : undefined],
     ['Damage per second', level.damagePerSecond ? withMax(level.damagePerSecond, last?.damagePerSecond) : undefined],
+    ['Attack interval', level.attackInterval ? `${level.attackInterval}s` : undefined],
+    ['Attack range', level.attackRange ? `${level.attackRange} tiles` : undefined],
     ['Damage', level.damage ? withMax(level.damage, last?.damage) : undefined],
     ['Duration', level.duration ? `${level.duration}s` : undefined],
     ['Radius', level.radius ? `${level.radius} tiles` : undefined],
@@ -826,21 +1043,37 @@ function levelRows(item: GameItem, level: LevelInfo): FieldRow[] {
   ])
 }
 
+function remoteImage(item: GameItem): string[] {
+  const categoryId = item.category === 'siege-machines' || item.category === 'seasonal-troops' ? 'troops' : item.category
+  const url = getEntryImage({ villageId: item.village, categoryId, name: item.name })
+  return url ? [url] : []
+}
+
 function toGameEntry(item: GameItem): GameEntry {
   const firstHall = item.levels[0]?.townHallLevel
+  const structure = isStructureCategory(item.category)
 
   return {
     id: item.id,
     name: item.name,
     villageId: item.village,
     categoryId: item.category,
-    image: item.image,
+    ...(structure
+      ? { image: item.image, imageFit: 'native' as const, imageFallbacks: [] }
+      : {
+          ...armyImages(item.village, item.category, item.name),
+          imageFallbacks: [...alternateImages(item.village, item.category, item.name), ...remoteImage(item)],
+        }),
     description: item.description,
     requirement:
       firstHall !== undefined ? `${item.village === 'builder-base' ? 'BH' : 'TH'} ${firstHall}` : undefined,
-    stats: item.levels[0] ? levelRows(item, item.levels[0]) : [],
-    levels: item.levels.map(level => ({ level: level.level, stats: levelRows(item, level) })),
+    levels: item.levels.map(level => ({
+      level: level.level,
+      stats: levelRows(item, level),
+      ...(structure ? structureLevelImages(item, level.level) : {}),
+    })),
     details: rowsOf([
+      ['Size', item.width ? `${item.width} × ${item.width}` : undefined],
       ['Housing space', item.housingSpace],
       ['Targets', item.targets],
       ['Attack interval', item.attackInterval !== undefined ? `${item.attackInterval}s` : undefined],
@@ -855,13 +1088,14 @@ function toGameEntry(item: GameItem): GameEntry {
 }
 
 let armyCache: GameEntry[] | undefined
+let structureCache: GameEntry[] | undefined
 
-function armyEntries(): GameEntry[] {
-  if (armyCache) return armyCache
+function structureEntries(): GameEntry[] {
+  if (structureCache) return structureCache
 
   const seen = new Set<string>()
-  armyCache = catalog
-    .filter(item => isArmyCategory(item.category) && !item.isSuperTroop && !item.isSeasonal && !item.isSquad)
+  structureCache = catalog
+    .filter(item => isStructureCategory(item.category))
     .filter(item => {
       const key = `${item.village}/${item.category}/${item.name}`
       if (seen.has(key)) return false
@@ -869,6 +1103,43 @@ function armyEntries(): GameEntry[] {
       return true
     })
     .map(toGameEntry)
+
+  return structureCache
+}
+
+const allEntries = (): GameEntry[] => [...armyEntries(), ...structureEntries(), ...gameEntries]
+
+function armyEntries(): GameEntry[] {
+  if (armyCache) return armyCache
+
+  const seen = new Set<string>()
+  armyCache = catalog
+    .filter(item => isArmyCategory(item.category) && !item.isSuperTroop && !item.isSquad)
+    .filter(item => {
+      const key = `${item.village}/${item.category}/${item.name}`
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .map(toGameEntry)
+
+  const capitalSources: CategorySource[] = [
+    { villageId: 'clan-capital', categoryId: 'troops', provider: capitalData, methods: ['troops'] },
+    { villageId: 'clan-capital', categoryId: 'spells', provider: capitalData, methods: ['spells'] },
+  ]
+
+  armyCache.push(
+    ...capitalSources.flatMap(source =>
+      collectItems(source.provider, source.methods).map(item => {
+        const entry = mapGameEntry(item, source.villageId, source.categoryId)
+        return {
+          ...entry,
+          ...armyImages(entry.villageId, entry.categoryId, entry.name),
+          imageFallbacks: alternateImages(entry.villageId, entry.categoryId, entry.name),
+        }
+      })
+    )
+  )
 
   return armyCache
 }
