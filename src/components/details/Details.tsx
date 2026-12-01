@@ -10,13 +10,12 @@ export function Details({ entry }: DetailsProps) {
   if (entry.requirement) rows.push({ label: 'Unlocks at', value: entry.requirement })
   if (entry.details) rows.push(...entry.details)
 
-  if (!entry.description && rows.length === 0) {
+  if (rows.length === 0) {
     return <p className="details-empty">No details are available for this entry yet.</p>
   }
 
   return (
     <div className="details-info">
-      {entry.description && <p className="details-description">{entry.description}</p>}
       {rows.length > 0 && (
         <dl className="details-stats">
           {rows.map((row) => (

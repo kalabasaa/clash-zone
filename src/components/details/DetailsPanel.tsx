@@ -21,7 +21,27 @@ const TABS = [
 
 export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext }: DetailsPanelProps) {
   const [activeTab, setActiveTab] = useState('stats')
-  const [imgFailed, setImgFailed] = useState(false)
+  const [view, setView] = useState<'portrait' | 'icon'>(entry.portrait ? 'portrait' : 'icon')
+  const [levelIndex, setLevelIndex] = useState(0)
+  const [sourceIndex, setSourceIndex] = useState(0)
+  const level = entry.levels?.[levelIndex]
+  const baseSources =
+    view === 'portrait' && entry.portrait
+      ? [entry.portrait, entry.image, ...(entry.imageFallbacks ?? [])]
+      : [entry.image, ...(entry.imageFallbacks ?? [])]
+  const sources = level?.image ? [level.image, ...(level.imageFallbacks ?? []), ...baseSources] : baseSources
+  const imgFailed = sourceIndex >= sources.length
+  const isNative = entry.imageFit === 'native'
+
+  const changeLevel = (index: number) => {
+    setLevelIndex(index)
+    setSourceIndex(0)
+  }
+
+  const switchView = (next: 'portrait' | 'icon') => {
+    setView(next)
+    setSourceIndex(0)
+  }
 
   return (
     <div className="details-panel" aria-label={`${entry.name} details`}>
@@ -29,12 +49,29 @@ export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext
         <X size={18} />
       </button>
 
-      <div className={`details-panel-media village-${entry.villageId}`}>
+      <div className={`details-panel-media village-${entry.villageId} ${isNative ? 'is-native' : ''}`}>
+        {isNative && !imgFailed && (
+          <div
+            className="details-panel-backdrop"
+            style={{ backgroundImage: `url("${sources[sourceIndex]}")` }}
+            aria-hidden="true"
+          />
+        )}
         {!imgFailed ? (
-          <img src={entry.image} alt={entry.name} onError={() => setImgFailed(true)} />
+          <img src={sources[sourceIndex]} alt={entry.name} onError={() => setSourceIndex(i => i + 1)} />
         ) : (
           <div className="details-panel-media-fallback" aria-hidden="true">
             {entry.name.charAt(0)}
+          </div>
+        )}
+        {entry.portrait && (
+          <div className="details-panel-switch" role="group" aria-label="Image type">
+            <button type="button" className={view === 'portrait' ? 'is-active' : ''} onClick={() => switchView('portrait')}>
+              Portrait
+            </button>
+            <button type="button" className={view === 'icon' ? 'is-active' : ''} onClick={() => switchView('icon')}>
+              Icon
+            </button>
           </div>
         )}
       </div>
@@ -45,6 +82,8 @@ export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext
           {[village?.name, category?.label].filter(Boolean).join(' · ')}
         </p>
 
+        {entry.description && <p className="details-panel-description">{entry.description}</p>}
+
         <DetailsTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
 
         <div
@@ -53,7 +92,7 @@ export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext
           id={`details-tabpanel-${activeTab}`}
           aria-labelledby={`details-tab-${activeTab}`}
         >
-          {activeTab === 'stats' ? <Stats entry={entry} /> : <Details entry={entry} />}
+          {activeTab === 'stats' ? <Stats entry={entry} levelIndex={levelIndex} onLevelChange={changeLevel} /> : <Details entry={entry} />}
         </div>
 
         <div className="details-panel-nav">
