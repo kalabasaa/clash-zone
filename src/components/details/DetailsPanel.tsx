@@ -1,9 +1,10 @@
 import { useState } from 'react'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import type { Category, GameEntry, Village } from '../../data/gameData'
 import { DetailsTabs } from './DetailsTabs'
 import { Stats } from './Stats'
 import { Details } from './Details'
+import { LevelSelector } from './LevelSelector'
 
 type DetailsPanelProps = {
   entry: GameEntry
@@ -31,7 +32,10 @@ export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext
       : [entry.image, ...(entry.imageFallbacks ?? [])]
   const sources = level?.image ? [level.image, ...(level.imageFallbacks ?? []), ...baseSources] : baseSources
   const imgFailed = sourceIndex >= sources.length
-  const isNative = entry.imageFit === 'native'
+  const levelNumbers = (entry.levels ?? []).map((l) => l.level)
+  const hasLevels = levelNumbers.length > 1
+  const canStepDown = levelIndex > 0
+  const canStepUp = levelIndex < levelNumbers.length - 1
 
   const changeLevel = (index: number) => {
     setLevelIndex(index)
@@ -49,20 +53,35 @@ export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext
         <X size={18} />
       </button>
 
-      <div className={`details-panel-media village-${entry.villageId} ${isNative ? 'is-native' : ''}`}>
-        {isNative && !imgFailed && (
-          <div
-            className="details-panel-backdrop"
-            style={{ backgroundImage: `url("${sources[sourceIndex]}")` }}
-            aria-hidden="true"
-          />
-        )}
+      <div className={`details-panel-media village-${entry.villageId}`}>
         {!imgFailed ? (
           <img src={sources[sourceIndex]} alt={entry.name} onError={() => setSourceIndex(i => i + 1)} />
         ) : (
           <div className="details-panel-media-fallback" aria-hidden="true">
             {entry.name.charAt(0)}
           </div>
+        )}
+        {hasLevels && (
+          <>
+            <button
+              type="button"
+              className="details-media-arrow is-left"
+              onClick={() => changeLevel(levelIndex - 1)}
+              disabled={!canStepDown}
+              aria-label="Previous level"
+            >
+              <ArrowLeft size={20} strokeWidth={2.5} />
+            </button>
+            <button
+              type="button"
+              className="details-media-arrow is-right"
+              onClick={() => changeLevel(levelIndex + 1)}
+              disabled={!canStepUp}
+              aria-label="Next level"
+            >
+              <ArrowRight size={20} strokeWidth={2.5} />
+            </button>
+          </>
         )}
         {entry.portrait && (
           <div className="details-panel-switch" role="group" aria-label="Image type">
@@ -84,6 +103,8 @@ export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext
 
         {entry.description && <p className="details-panel-description">{entry.description}</p>}
 
+        {hasLevels && <LevelSelector levels={levelNumbers} index={levelIndex} onChange={changeLevel} />}
+
         <DetailsTabs tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
 
         <div
@@ -92,7 +113,7 @@ export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext
           id={`details-tabpanel-${activeTab}`}
           aria-labelledby={`details-tab-${activeTab}`}
         >
-          {activeTab === 'stats' ? <Stats entry={entry} levelIndex={levelIndex} onLevelChange={changeLevel} /> : <Details entry={entry} />}
+          {activeTab === 'stats' ? <Stats entry={entry} levelIndex={levelIndex} /> : <Details entry={entry} />}
         </div>
 
         <div className="details-panel-nav">
