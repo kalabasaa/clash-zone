@@ -9,13 +9,17 @@ import {
   Gift,
   Hammer,
   Home,
+  Landmark,
   PawPrint,
+  Pickaxe,
   Shield,
   ShieldHalf,
   Sword,
   Swords,
+  Tent,
   Truck,
   Users,
+  Wrench,
 } from 'lucide-react'
 
 export type ExploreIcon = ComponentType<{ size?: number; className?: string; strokeWidth?: number }>
@@ -33,6 +37,10 @@ const CATEGORY_ICONS: Record<string, ExploreIcon> = {
   traps: Bomb,
   walls: BrickWall,
   buildings: Building2,
+  army: Tent,
+  crafted: Wrench,
+  resources: Pickaxe,
+  'town-hall': Landmark,
 }
 
 const VILLAGE_ICONS: Record<string, ExploreIcon> = {

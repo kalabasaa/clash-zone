@@ -19,18 +19,7 @@ export type GuideEntry = {
   id: string
   name: string
   summary: string
-  tag?: string
-  details?: string[]
   image?: string
-}
-
-export type ReferenceCategory = {
-  id: string
-  title: string
-  intro: string
-  folder: GuideFolder
-  entries: GuideEntry[]
-  compact?: boolean
 }
 
 export type FeatureTopic = {
@@ -48,13 +37,11 @@ type JsonResource = { name: string }
 type JsonHelperLevel = {
   level: number
   required_townhall?: number
-  boost_multiplier?: number
 }
 
 type JsonHelper = {
   name: string
   info?: string
-  upgrade_resource?: string
   levels?: JsonHelperLevel[]
   requires_gold_pass?: boolean
   required_townhall?: number
@@ -64,39 +51,23 @@ type JsonDecoration = {
   name: string
   village?: string
   pass_reward?: boolean
-  not_in_shop?: boolean
-  build_resource?: string
 }
 
 type JsonObstacle = {
   name: string
   village?: string
-  clear_resource?: string
-  loot_resource?: string
-  loot_count?: number
 }
 
 type JsonMagicItem = {
   name: string
   info?: string
   type?: string
-  max_inventory?: number
-  gem_value?: number
   duration?: number
   boost_multiplier?: number
 }
 
 type JsonLeagueTier = {
   name: string
-  league_tier: number
-  group_size?: number
-  battle_count?: number
-  promote_percentage?: number | null
-  demote_percentage?: number | null
-  ranked_medals?: {
-    maximum_per_week?: number
-    placement_rewards?: { minimum_rank: number; medals: number }[]
-  }
 }
 
 type JsonWarLeague = {
@@ -113,7 +84,7 @@ type GameDataJson = {
   decorations: JsonDecoration[]
   obstacles: JsonObstacle[]
   magic_items: JsonMagicItem[]
-  league_tiers: JsonLeagueTier[]
+  league_tiers: (JsonLeagueTier & { ranked_medals?: unknown })[]
   war_leagues: JsonWarLeague[]
   [category: string]: unknown
 }
@@ -130,10 +101,7 @@ const KNOWN_IMAGES = new Set<string>([
     'gems',
     'glowy_ore',
     'gold',
-    'league_medals',
-    'ranked_medals',
     'shiny_ore',
-    'sparky_stones',
     'starry_ore',
   ].map((n) => `resources/${n}.webp`),
   ...["alchemist", "builder's_apprentice", 'lab_assistant', 'prospector'].map((n) => `helpers/${n}.webp`),
@@ -239,29 +207,7 @@ const formatDuration = (seconds: number): string => {
   return minutes === 1 ? '1 minute' : `${minutes} minutes`
 }
 
-const examples = (names: string[], count = 3) => {
-  const unique = [...new Set(names)]
-  return unique.length > 0 ? `Examples: ${unique.slice(0, count).join(', ')}` : undefined
-}
-
 const compact = <T>(items: (T | undefined)[]): T[] => items.filter((item): item is T => item !== undefined)
-
-const orUndefined = (items: string[]): string[] | undefined => (items.length > 0 ? items : undefined)
-
-const countOf = (n: number, singular: string, plural = `${singular}s`) => `${n} ${n === 1 ? singular : plural}`
-
-const USAGE_NOUNS: Record<string, [string, string]> = {
-  buildings: ['building', 'buildings'],
-  troops: ['troop', 'troops'],
-  spells: ['spell', 'spells'],
-  heroes: ['hero', 'heroes'],
-  pets: ['pet', 'pets'],
-  guardians: ['guardian', 'guardians'],
-  traps: ['trap', 'traps'],
-  helpers: ['helper', 'helpers'],
-  decorations: ['decoration', 'decorations'],
-  obstacles: ['obstacle', 'obstacles'],
-}
 
 type UsageField = 'upgrade_resource' | 'build_resource' | 'clear_resource' | 'loot_resource'
 
@@ -279,13 +225,6 @@ const USAGE_CATEGORIES = [
   'decorations',
   'obstacles',
 ]
-
-const USAGE_VERBS: Record<UsageField, string> = {
-  upgrade_resource: 'Upgrades',
-  build_resource: 'Buys',
-  clear_resource: 'Clears',
-  loot_resource: 'Reward from',
-}
 
 type ResourceUsage = { field: UsageField; category: string; count: number }
 
@@ -336,140 +275,52 @@ const resourceSummary = (name: string, usage: ResourceUsage[]): string | undefin
   return resourceFallbackSummary[name]
 }
 
-const resourceEntries: GuideEntry[] = (() => {
+const HIDDEN_RESOURCES = new Set(['League Medals', 'Sparky Stones', 'Ranked Medals'])
+
+export const resourceEntries: GuideEntry[] = (() => {
   const seen = new Set<string>()
   return data.resources.flatMap((resource) => {
-    if (seen.has(resource.name)) return []
+    if (HIDDEN_RESOURCES.has(resource.name) || seen.has(resource.name)) return []
     seen.add(resource.name)
-    const usage = resourceUsage.get(resource.name) ?? []
-    const summary = resourceSummary(resource.name, usage)
+    const summary = resourceSummary(resource.name, resourceUsage.get(resource.name) ?? [])
     if (!summary) return []
-    const id = slug(resource.name)
     return [
       {
-        id,
+        id: slug(resource.name),
         name: resource.name,
         summary,
-        details: orUndefined(
-          compact([
-            ...usage.map((u) => `${USAGE_VERBS[u.field]} ${countOf(u.count, ...USAGE_NOUNS[u.category])}`),
-            resourceEarnedFrom[resource.name] ? `Earned through ${resourceEarnedFrom[resource.name]}` : undefined,
-          ]),
-        ),
         image: knownImage('resources', `${fileName(resource.name)}.webp`),
       },
     ]
   })
 })()
 
-const helperEntries: GuideEntry[] = data.helpers.map((helper) => {
-  const id = slug(helper.name)
+export const helperEntries: GuideEntry[] = data.helpers.map((helper) => {
   const levels = helper.levels ?? []
   const townHall = levels[0]?.required_townhall ?? helper.required_townhall
-  const multipliers = levels.map((l) => l.boost_multiplier).filter((m): m is number => typeof m === 'number' && m > 0)
   const hasDescription = helper.info && helper.info !== helper.name
   const requirement = compact([
     helper.requires_gold_pass ? 'Requires the Gold Pass' : undefined,
     townHall ? `Unlocks at Town Hall ${townHall}` : undefined,
   ])
   return {
-    id,
+    id: slug(helper.name),
     name: helper.name,
     summary: hasDescription ? (helper.info as string) : `${requirement.join('. ') || 'Helper'}.`,
-    details: orUndefined(
-      compact([
-        ...(hasDescription ? requirement : []),
-        levels.length > 0 ? `Maximum level: ${levels[levels.length - 1].level}` : undefined,
-        helper.upgrade_resource && levels.length > 0 ? `Upgrade resource: ${helper.upgrade_resource}` : undefined,
-        multipliers.length > 0 ? `Boost multiplier: ${multipliers[0]}x to ${multipliers[multipliers.length - 1]}x` : undefined,
-      ]),
-    ),
     image: knownImage('helpers', `${fileName(helper.name)}.webp`),
   }
 })
 
-const decorationGroup = (
-  id: string,
-  name: string,
-  tag: string,
-  summary: (count: number) => string,
-  items: JsonDecoration[],
-): GuideEntry | undefined => {
-  if (items.length === 0) return undefined
-  const paidWith = new Map<string, number>()
-  for (const item of items) {
-    if (item.build_resource) paidWith.set(item.build_resource, (paidWith.get(item.build_resource) ?? 0) + 1)
-  }
-  const costs = [...paidWith.entries()].sort((a, b) => b[1] - a[1]).map(([resource, count]) => `${resource} (${count})`)
-  return {
-    id,
-    name,
-    tag,
-    summary: summary(items.length),
-    details: orUndefined(
-      compact([
-        examples(items.map((i) => i.name)),
-        costs.length > 0 ? `Build cost paid in: ${costs.join(', ')}` : undefined,
-      ]),
-    ),
-    image: items[0] ? knownImage('decorations', `${villageFolder(items[0].village)}/${fileName(items[0].name)}.webp`) : undefined,
-  }
-}
-
-const decorationEntries: GuideEntry[] = data.decorations.map((decoration, i) => {
+export const decorationEntries: GuideEntry[] = data.decorations.flatMap((decoration, i) => {
   const folder = villageFolder(decoration.village)
-  return {
-    id: `${folder}-${slug(decoration.name)}-${i}`,
-    name: decoration.name,
-    summary: '',
-    image: guideImage('decorations', `${folder}/${fileName(decoration.name)}.webp`),
-  }
+  const image = knownImage('decorations', `${folder}/${fileName(decoration.name)}.webp`)
+  return image ? [{ id: `${folder}-${slug(decoration.name)}-${i}`, name: decoration.name, summary: '', image }] : []
 })
 
-
-
-const obstacleGroup = (
-  id: string,
-  name: string,
-  tag: string,
-  summary: (count: number) => string,
-  items: JsonObstacle[],
-  describeReward = false,
-): GuideEntry | undefined => {
-  if (items.length === 0) return undefined
-  const rewards = items.filter((i) => i.loot_resource && i.loot_count)
-  return {
-    id,
-    name,
-    tag,
-    summary: summary(items.length),
-    details: orUndefined(
-      compact([
-        examples(items.map((i) => i.name)),
-        describeReward && rewards.length > 0
-          ? `Rewards: ${rewards.map((i) => `${i.name} gives ${formatNumber(i.loot_count as number)} ${i.loot_resource}`).join(', ')}`
-          : undefined,
-      ]),
-    ),
-    image: knownImage('obstacles', `${villageFolder(items[0].village)}/${fileName(items[0].name)}.webp`),
-  }
-}
-
-const ORES = ['Shiny Ore', 'Glowy Ore', 'Starry Ore']
-
-const isSpecialReward = (o: JsonObstacle) => ORES.includes(o.loot_resource ?? '') || o.loot_resource === 'Gems'
-
-const clearedWith = (items: JsonObstacle[]) =>
-  joinAnd([...new Set(compact(items.map((i) => i.clear_resource)))])
-
-const obstacleEntries: GuideEntry[] = data.obstacles.map((obstacle, i) => {
+export const obstacleEntries: GuideEntry[] = data.obstacles.flatMap((obstacle, i) => {
   const folder = villageFolder(obstacle.village)
-  return {
-    id: `${folder}-${slug(obstacle.name)}-${i}`,
-    name: obstacle.name,
-    summary: '',
-    image: guideImage('obstacles', `${folder}/${fileName(obstacle.name)}.webp`),
-  }
+  const image = knownImage('obstacles', `${folder}/${fileName(obstacle.name)}.webp`)
+  return image ? [{ id: `${folder}-${slug(obstacle.name)}-${i}`, name: obstacle.name, summary: '', image }] : []
 })
 
 const MAGIC_ITEM_TYPE_ORDER = ['book', 'hammer', 'potion', 'rune', 'other']
@@ -485,9 +336,7 @@ const magicItemSummary = (item: JsonMagicItem): string => {
   return text.replace(/\s{2,}/g, ' ').trim()
 }
 
-const titleCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1)
-
-const magicItemEntries: GuideEntry[] = [...data.magic_items]
+export const magicItemEntries: GuideEntry[] = [...data.magic_items]
   .sort((a, b) => MAGIC_ITEM_TYPE_ORDER.indexOf(a.type ?? 'other') - MAGIC_ITEM_TYPE_ORDER.indexOf(b.type ?? 'other'))
   .map((item) => ({
     id: slug(item.name),
@@ -498,7 +347,7 @@ const magicItemEntries: GuideEntry[] = [...data.magic_items]
 
 const TIER_SUFFIX = /\s+League\s+(\d+|III|II|I)$/
 
-const rankEntries: GuideEntry[] = (() => {
+export const rankEntries: GuideEntry[] = (() => {
   const groups = new Map<string, JsonLeagueTier[]>()
   for (const tier of data.league_tiers) {
     if (!TIER_SUFFIX.test(tier.name)) continue
@@ -508,25 +357,10 @@ const rankEntries: GuideEntry[] = (() => {
   return [...groups.entries()].map(([name, tiers]) => {
     const labels = tiers.map((t) => (t.name.match(TIER_SUFFIX) as RegExpMatchArray)[1])
     const numeric = labels.every((l) => /^\d+$/.test(l))
-    const id = slug(name)
-    const topReward = tiers
-      .flatMap((t) => t.ranked_medals?.placement_rewards ?? [])
-      .reduce<number | undefined>((best, r) => (best === undefined || r.medals > best ? r.medals : best), undefined)
-    const weeklyCap = numberRange(tiers.map((t) => t.ranked_medals?.maximum_per_week))
-    const promote = numberRange(tiers.map((t) => t.promote_percentage))
-    const demote = numberRange(tiers.map((t) => t.demote_percentage))
     return {
-      id,
+      id: slug(name),
       name,
       summary: numeric ? `Leagues ${labels[0]} to ${labels[labels.length - 1]}.` : `League tiers ${joinAnd(labels)}.`,
-      details: orUndefined(compact([
-        numberRange(tiers.map((t) => t.battle_count)) ? `Battles: ${numberRange(tiers.map((t) => t.battle_count))}` : undefined,
-        numberRange(tiers.map((t) => t.group_size)) ? `Group size: ${numberRange(tiers.map((t) => t.group_size))}` : undefined,
-        promote ? `Promote percentage: ${promote}%` : undefined,
-        demote ? `Demote percentage: ${demote}%` : undefined,
-        weeklyCap ? `Weekly Ranked Medal cap: ${weeklyCap}` : undefined,
-        topReward ? `Top placement reward: ${formatNumber(topReward)} Ranked Medals` : undefined,
-      ])),
       image: knownImage(
         'leagues',
         numeric
@@ -539,7 +373,7 @@ const rankEntries: GuideEntry[] = (() => {
 
 const WAR_TIER_SUFFIX = /\s+(III|II|I)$/
 
-const warLeagueEntries: GuideEntry[] = (() => {
+export const warLeagueEntries: GuideEntry[] = (() => {
   const groups = new Map<string, JsonWarLeague[]>()
   for (const league of data.war_leagues) {
     const group = league.name.replace(WAR_TIER_SUFFIX, '')
@@ -548,19 +382,10 @@ const warLeagueEntries: GuideEntry[] = (() => {
   return [...groups.entries()].map(([name, tiers]) => {
     const id = slug(name.replace(/\s+League$/, ''))
     const labels = tiers.map((t) => t.name.match(WAR_TIER_SUFFIX)?.[1]).filter((l): l is string => Boolean(l))
-    const medals = numberRange(tiers.map((t) => t.cwl_medals?.first_place))
-    const promotions = numberRange(tiers.map((t) => t.promotions))
-    const demotions = numberRange(tiers.map((t) => t.demotions))
     return {
       id,
       name,
       summary: labels.length > 1 ? `Tiers ${joinAnd(labels)}.` : 'A single tier with no sub-divisions.',
-      details: orUndefined(compact([
-        medals ? `League Medals for first place: ${medals}` : undefined,
-        promotions ? `Promotions: ${promotions}` : undefined,
-        demotions ? `Demotions: ${demotions}` : undefined,
-        tiers.every((t) => t['15v15_only']) ? '15 vs 15 wars only' : undefined,
-      ])),
       image: knownImage(
         'leagues',
         labels.length > 1 ? `cwl/${fileName(id)}_league_1.png` : `cwl/${fileName(id)}_league.png`,
@@ -568,6 +393,41 @@ const warLeagueEntries: GuideEntry[] = (() => {
     }
   })
 })()
+
+const LEAGUE_SUFFIX = /\s+(III|II|I|\d+)$/
+
+const findList = (keys: string[]): { name: string }[] => {
+  for (const key of keys) {
+    const list = data[key]
+    if (Array.isArray(list)) return list as { name: string }[]
+  }
+  return []
+}
+
+const groupedLeagueEntries = (list: { name: string }[], folder: string): GuideEntry[] => {
+  const groups = new Map<string, string[]>()
+  for (const { name } of list) {
+    const group = name.replace(LEAGUE_SUFFIX, '')
+    const label = name.match(LEAGUE_SUFFIX)?.[1]
+    groups.set(group, [...(groups.get(group) ?? []), ...(label ? [label] : [])])
+  }
+  return [...groups.entries()].map(([name, labels]) => ({
+    id: slug(name),
+    name,
+    summary: labels.length > 1 ? `Tiers ${joinAnd(labels)}.` : 'A single tier with no sub-divisions.',
+    image: guideImage('leagues', `${folder}/${fileName(name)}${labels.length > 1 ? '_1' : ''}.png`),
+  }))
+}
+
+export const builderLeagueEntries: GuideEntry[] = groupedLeagueEntries(
+  findList(['builder_leagues', 'builder_base_leagues', 'builder_league_tiers']),
+  'builder-base',
+)
+
+export const capitalLeagueEntries: GuideEntry[] = groupedLeagueEntries(
+  findList(['capital_leagues', 'clan_capital_leagues']),
+  'capital',
+)
 
 const passRewardDecorations = data.decorations.filter((d) => d.pass_reward === true).length
 const prospector = data.helpers.find((h) => h.requires_gold_pass)
@@ -585,60 +445,20 @@ export const guidesPageIntro = {
   features: 'The bigger systems, explained in plain terms. Informational only, so no timers or trackers here.',
 }
 
-export const referenceCategories: ReferenceCategory[] = [
-  {
-    id: 'resources',
-    title: 'Resources',
-    folder: 'resources',
-    intro: 'Everything you collect, spend, and fight over.',
-    entries: resourceEntries,
-  },
-  {
-    id: 'helpers',
-    title: 'Helpers',
-    folder: 'helpers',
-    intro: 'Assistants that take on one kind of job so your own time goes further.',
-    entries: helperEntries,
-  },
-  {
-    id: 'decorations',
-    title: 'Decorations',
-    folder: 'decorations',
-    intro: 'Purely cosmetic. They make your village yours and never change how it plays.',
-    entries: decorationEntries,
-  },
-  {
-    id: 'obstacles',
-    title: 'Obstacles',
-    folder: 'obstacles',
-    intro: 'Obstacles you can clear from your village. This list covers the special and seasonal ones in the game data.',
-    entries: obstacleEntries,
-  },
-  {
-    id: 'magic-items',
-    title: 'Magic Items',
-    folder: 'magic-items',
-    intro:
-      'Single-use boosts you keep in your inventory and use whenever they help most. They come from events, the Season Pass, and other rewards.',
-    entries: magicItemEntries,
-  },
-  {
-    id: 'ranks',
-    title: 'Ranks',
-    folder: 'ranks',
-    compact: true,
-    intro:
-      'The Ranked Battles ladder. Each creature tier holds three leagues, and Legend sits at the very top in three tiers of its own.',
-    entries: rankEntries,
-  },
-  {
-    id: 'leagues',
-    title: 'Leagues',
-    folder: 'leagues',
-    intro: 'The classic league names, used by Clan War League. Not the same thing as the Ranked Battles ladder above.',
-    entries: warLeagueEntries,
-  },
-]
+export const referenceIntros = {
+  resources: 'Everything you collect, spend, and fight over.',
+  helpers: 'Assistants that take on one kind of job so your own time goes further.',
+  decorations: 'Purely cosmetic. They make your village yours and never change how it plays.',
+  obstacles: 'Obstacles you can clear from your village. This list covers the special and seasonal ones in the game data.',
+  magicItems:
+    'Single-use boosts you keep in your inventory and use whenever they help most. They come from events, the Season Pass, and other rewards.',
+  ranks:
+    'The Ranked Battles ladder. Each creature tier holds three leagues, and Legend sits at the very top in three tiers of its own.',
+  leagues:
+    'The leagues Clan War League groups are placed in. Not the same thing as the Ranked Battles ladder above.',
+  builderLeagues: 'The trophy leagues of the Builder Base.',
+  capitalLeagues: 'The leagues your clan climbs through in the Clan Capital.',
+}
 
 export const featureTopics: FeatureTopic[] = [
   {

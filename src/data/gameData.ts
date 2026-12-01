@@ -43,7 +43,6 @@ export type GameEntry = {
   categoryId: string
   image: string
   portrait?: string
-  imageFit?: 'native'
   imageFallbacks?: string[]
   description?: string
   requirement?: string
@@ -73,15 +72,18 @@ export const villages: Village[] = [
     hallImage: '/imgs/halls/town-hall-1.webp',
     intro: 'Your journey begins here. The Home Village is the foundation of your Clash of Clans experience, where you build your base, train your army, defend your resources, and progress through Town Hall levels.',
     categories: [
+      cat('town-hall', 'Town Hall'),
+      cat('army', 'Army'),
+      cat('crafted', 'Crafted'),
       cat('defenses', 'Defenses'),
+      cat('resources', 'Resources'),
+      cat('traps', 'Traps'),
+      cat('walls', 'Walls'),
       cat('troops', 'Troops'),
       cat('spells', 'Spells'),
       cat('heroes', 'Heroes'),
       cat('hero-equipment', 'Hero Equipment'),
       cat('pets', 'Pets'),
-      cat('traps', 'Traps'),
-      cat('walls', 'Walls'),
-      cat('buildings', 'Buildings'),
     ],
   },
   {
@@ -90,12 +92,14 @@ export const villages: Village[] = [
     hallImage: '/imgs/halls/builder-hall-1.webp',
     intro: 'Rebuild the boat in your Home Village and set sail for the Builder Base once you reach Town Hall 6. Develop a second village, discover new troops and defenses, and take on battles across two stages. At Builder Hall 6, you can unlock O.T.T.O as an additional Builder Base builder.',
     categories: [
+      cat('town-hall', 'Builder Hall'),
+      cat('army', 'Army'),
       cat('defenses', 'Defenses'),
-      cat('troops', 'Troops'),
-      cat('heroes', 'Heroes'),
+      cat('resources', 'Resources'),
       cat('traps', 'Traps'),
       cat('walls', 'Walls'),
-      cat('buildings', 'Buildings'),
+      cat('troops', 'Troops'),
+      cat('heroes', 'Heroes'),
     ],
   },
   {
@@ -104,12 +108,13 @@ export const villages: Village[] = [
     hallImage: '/imgs/halls/capital-hall.webp',
     intro: 'Build and battle together in the Clan Capital, a shared village where clan members contribute to expanding and upgrading the base. Available at Town Hall 6 for members of a Clan at XP Level 2 or higher, it introduces cooperative building and Clan Capital Raid Weekends.',
     categories: [
+      cat('town-hall', 'Halls'),
+      cat('army', 'Army'),
       cat('defenses', 'Defenses'),
-      cat('troops', 'Troops'),
-      cat('spells', 'Spells'),
       cat('traps', 'Traps'),
       cat('walls', 'Walls'),
-      cat('buildings', 'Buildings'),
+      cat('troops', 'Troops'),
+      cat('spells', 'Spells'),
     ],
   },
 ]
@@ -298,7 +303,6 @@ function mapLevels(levels: RawLevel[] = []): LevelStats[] {
   })
 }
 
-
 function mapGameEntry(
   item: RawItem,
   villageId: string,
@@ -457,20 +461,14 @@ export const armyCategoryIds = [
 ] as const
 
 export const structureCategoryIds = [
-  'buildings',
+  'army',
+  'crafted',
   'defenses',
+  'resources',
+  'town-hall',
   'traps',
   'walls',
 ] as const
-
-// ---------------------------------------------------------------------------
-// Structure images
-// Real layout: /assets/structures/<village>/<group>/<item>/normal/level-<n>.webp
-// Only folders that exist today are listed. This block must stay above
-// `gameEntries`, which uses it while the module loads.
-// ---------------------------------------------------------------------------
-
-// group '' = the item sits directly under the village folder
 const STRUCTURE_GROUPS: Record<string, Record<string, string[]>> = {
   'home-village': {
     '': ['town-hall'],
@@ -549,23 +547,32 @@ const STRUCTURE_GROUPS: Record<string, Record<string, string[]>> = {
     walls: ['wall'],
   },
 }
-
-// dataset slug -> folder slug, where the names differ (key: "<village>/<slug>")
 const STRUCTURE_ALIASES: Record<string, string> = {
-  'builder-base/botos-shack': 'bob-control', // assumption, please verify
+  'builder-base/botos-shack': 'bob-control',
 }
-
-// folders whose level files sit directly in the item folder (no /normal)
 const FLAT_STRUCTURES = new Set(['home-village/wall'])
 
+const GROUP_CATEGORIES: Record<string, string> = {
+  '': 'town-hall',
+  halls: 'town-hall',
+  'army-buildings': 'army',
+  'army-buildings/barracks': 'army',
+  'army-buildings/spell-factories': 'army',
+  'crafted-defenses': 'crafted',
+  defenses: 'defenses',
+  'resource-buildings': 'resources',
+  traps: 'traps',
+  walls: 'walls',
+}
+
 const STRUCTURE_FOLDERS = new Map<string, string>()
+const STRUCTURE_CATEGORY_BY_FOLDER = new Map<string, string>()
 for (const [village, groups] of Object.entries(STRUCTURE_GROUPS)) {
   for (const [group, slugs] of Object.entries(groups)) {
     for (const folderSlug of slugs) {
-      STRUCTURE_FOLDERS.set(
-        `${village}/${folderSlug}`,
-        [group, folderSlug].filter(Boolean).join('/')
-      )
+      const key = `${village}/${folderSlug}`
+      STRUCTURE_FOLDERS.set(key, [group, folderSlug].filter(Boolean).join('/'))
+      STRUCTURE_CATEGORY_BY_FOLDER.set(key, GROUP_CATEGORIES[group])
     }
   }
 }
@@ -579,6 +586,12 @@ function structureSlug(name: string): string {
 }
 
 const warnedStructures = new Set<string>()
+
+function structureCategoryFor(village: string, name: string): string | undefined {
+  const raw = structureSlug(name)
+  const id = STRUCTURE_ALIASES[`${village}/${raw}`] ?? raw
+  return STRUCTURE_CATEGORY_BY_FOLDER.get(`${village}/${id}`)
+}
 
 function structureBase(village: string, category: string, name: string): string {
   const raw = structureSlug(name)
@@ -617,19 +630,30 @@ function structureLevelImages(
 export const gameEntries: GameEntry[] = structureSources
   .filter(source => source.villageId === 'clan-capital')
   .flatMap(source =>
-    collectItems(source.provider, source.methods).map(item => {
-      const entry = mapGameEntry(item, source.villageId, source.categoryId)
-      const ref = { village: entry.villageId, category: entry.categoryId, name: entry.name }
+    collectItems(source.provider, source.methods).flatMap(item => {
+      const category = structureCategoryFor(source.villageId, item.name ?? '')
+      if (!category) return []
 
-      return {
-        ...entry,
-        image: structureLevelImages(ref, entry.levels?.[0]?.level ?? 1).image,
-        levels: entry.levels?.map(level => ({
-          ...level,
-          ...structureLevelImages(ref, level.level),
-        })),
-      }
+      const entry = mapGameEntry(item, source.villageId, category)
+      const ref = { village: entry.villageId, category, name: entry.name }
+
+      return [
+        {
+          ...entry,
+          image: structureLevelImages(ref, entry.levels?.[0]?.level ?? 1).image,
+          levels: entry.levels?.map(level => ({
+            ...level,
+            ...structureLevelImages(ref, level.level),
+          })),
+        },
+      ]
     })
+  )
+  .filter(
+    (entry, index, array) =>
+      array.findIndex(
+        other => other.categoryId === entry.categoryId && other.id === entry.id
+      ) === index
   )
 
 const categoryLabels: Record<string, string> = {
@@ -641,8 +665,11 @@ const categoryLabels: Record<string, string> = {
   pets: 'Pets',
   spells: 'Spells',
   'siege-machines': 'Siege Machines',
-  buildings: 'Buildings',
+  army: 'Army',
+  crafted: 'Crafted',
   defenses: 'Defenses',
+  resources: 'Resources',
+  'town-hall': 'Town Hall',
   traps: 'Traps',
   walls: 'Walls',
 }
@@ -862,16 +889,9 @@ function alternateImages(village: string, category: string, name: string): strin
   ).filter(path => path !== armyImages(village, category, name).image)
 }
 
-const STRUCTURE_CATEGORIES = ['buildings', 'defenses', 'traps', 'walls']
+const STRUCTURE_CATEGORIES: string[] = [...structureCategoryIds]
 
 const isStructureCategory = (category: string) => STRUCTURE_CATEGORIES.includes(category)
-
-// Dataset items shown under a different category than the dataset gives them.
-// (Image folders are resolved by name in the structure images block above.)
-const STRUCTURE_OVERRIDES: Record<string, { category?: string }> = {
-  'builder-base/Guard Post': { category: 'defenses' },
-  'builder-base/Air Bombs': { category: 'traps' },
-}
 
 const itemImage = (village: VillageId, category: string, name: string): string => {
   if (isStructureCategory(category)) return structureLevelImages({ village, category, name }, 1).image
@@ -915,8 +935,11 @@ function buildCatalog(): GameItem[] {
   const seen = new Set<string>()
   const items: GameItem[] = []
 
-  const add = (raw: JsonItem, category: string) => {
+  const add = (raw: JsonItem, initialCategory: string) => {
     const village = villageFromRaw(raw.village)
+    const isStructure = ['buildings', 'defenses', 'traps', 'walls'].includes(initialCategory)
+    const category = isStructure ? structureCategoryFor(village, raw.name) : initialCategory
+    if (!category) return
     const base = slugify(raw.name)
     const key = `${village}/${category}/${base}`
     const id = seen.has(key) ? `${base}-${raw._id}` : base
@@ -934,8 +957,7 @@ function buildCatalog(): GameItem[] {
   for (const raw of dataset.spells ?? []) add(raw, 'spells')
   for (const raw of dataset.traps ?? []) add(raw, 'traps')
   for (const raw of dataset.buildings ?? []) {
-    const override = STRUCTURE_OVERRIDES[`${villageFromRaw(raw.village)}/${raw.name}`]
-    add(raw, override?.category ?? (raw.type === 'Defense' ? 'defenses' : raw.type === 'Wall' ? 'walls' : 'buildings'))
+    add(raw, raw.type === 'Defense' ? 'defenses' : raw.type === 'Wall' ? 'walls' : 'buildings')
   }
 
   return items
@@ -1059,7 +1081,7 @@ function toGameEntry(item: GameItem): GameEntry {
     villageId: item.village,
     categoryId: item.category,
     ...(structure
-      ? { image: item.image, imageFit: 'native' as const, imageFallbacks: [] }
+      ? { image: item.image, imageFallbacks: [] }
       : {
           ...armyImages(item.village, item.category, item.name),
           imageFallbacks: [...alternateImages(item.village, item.category, item.name), ...remoteImage(item)],
