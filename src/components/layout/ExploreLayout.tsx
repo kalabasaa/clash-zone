@@ -209,9 +209,7 @@ function ExploreContent({
 
           <GameList
             entries={pageEntries}
-            villageNames={villageNames}
-            categoryLabels={categoryLabels}
-            selectedEntryId={selectedEntry?.id}
+            selectedEntryId={selectedEntry ? `${selectedEntry.villageId}-${selectedEntry.categoryId}-${selectedEntry.id}` : null}
             onSelectEntry={handleSelectEntry}
           />
 
@@ -227,7 +225,7 @@ function ExploreContent({
         <div className={`details-slot ${selectedEntry ? 'is-open' : ''}`} ref={detailsRef}>
           {selectedEntry && (
             <DetailsPanel
-              key={selectedEntry.id}
+              key={`${selectedEntry.villageId}-${selectedEntry.categoryId}-${selectedEntry.id}`}
               entry={selectedEntry}
               village={villagesById[selectedEntry.villageId]}
               category={categoriesById[selectedEntry.categoryId]}

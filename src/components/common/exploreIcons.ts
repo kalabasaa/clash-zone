@@ -6,6 +6,7 @@ import {
   Castle,
   Crown,
   FlaskConical,
+  Gift,
   Hammer,
   Home,
   PawPrint,
@@ -21,6 +22,7 @@ export type ExploreIcon = ComponentType<{ size?: number; className?: string; str
 
 const CATEGORY_ICONS: Record<string, ExploreIcon> = {
   troops: Users,
+  'seasonal-troops': Gift,
   heroes: Crown,
   'hero-equipment': Sword,
   guardians: ShieldHalf,

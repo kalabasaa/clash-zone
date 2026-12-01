@@ -1,20 +1,17 @@
 import { useState } from 'react'
 import type { GameEntry } from '../../data/gameData'
-import { categoryIcon, villageIcon } from '../common/exploreIcons'
 
 type GameCardProps = {
   entry: GameEntry
-  villageName?: string
-  categoryLabel?: string
   isSelected?: boolean
   onClick?: (entry: GameEntry) => void
 }
 
-/** Deliberately simple: image, name, village and category. Everything else lives in the details panel. */
-export function GameCard({ entry, villageName, categoryLabel, isSelected, onClick }: GameCardProps) {
-  const [imgFailed, setImgFailed] = useState(false)
-  const CategoryIcon = categoryIcon(entry.categoryId)
-  const VillageIcon = villageIcon(entry.villageId)
+/** Deliberately simple: image and name. Everything else lives in the details panel. */
+export function GameCard({ entry, isSelected, onClick }: GameCardProps) {
+  const sources = [entry.image, ...(entry.imageFallbacks ?? [])]
+  const [sourceIndex, setSourceIndex] = useState(0)
+  const imgFailed = sourceIndex >= sources.length
 
   return (
     <article
@@ -36,7 +33,7 @@ export function GameCard({ entry, villageName, categoryLabel, isSelected, onClic
     >
       <div className="game-card-media">
         {!imgFailed ? (
-          <img src={entry.image} alt={entry.name} loading="lazy" onError={() => setImgFailed(true)} />
+          <img src={sources[sourceIndex]} alt={entry.name} loading="lazy" onError={() => setSourceIndex(i => i + 1)} />
         ) : (
           <div className="game-card-media-fallback" aria-hidden="true">
             {entry.name.charAt(0)}
@@ -46,20 +43,6 @@ export function GameCard({ entry, villageName, categoryLabel, isSelected, onClic
 
       <div className="game-card-body">
         <h3 className="game-card-name">{entry.name}</h3>
-        <div className="game-card-meta">
-          {categoryLabel && (
-            <span className="game-card-tag">
-              <CategoryIcon size={11} />
-              {categoryLabel}
-            </span>
-          )}
-          {villageName && (
-            <span className="game-card-tag game-card-tag-village">
-              <VillageIcon size={11} />
-              {villageName}
-            </span>
-          )}
-        </div>
       </div>
     </article>
   )

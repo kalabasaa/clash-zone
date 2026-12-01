@@ -1,19 +1,14 @@
-
 import type { GameEntry } from '../../data/gameData'
 import { GameCard } from './GameCard'
 
 type GameListProps = {
   entries: GameEntry[]
-  villageNames: Record<string, string>
-  categoryLabels: Record<string, string>
   selectedEntryId?: string | null
   onSelectEntry?: (entry: GameEntry) => void
 }
 
 export function GameList({
   entries,
-  villageNames,
-  categoryLabels,
   selectedEntryId,
   onSelectEntry,
 }: GameListProps) {
@@ -34,9 +29,7 @@ export function GameList({
         <GameCard
           key={`${entry.villageId}-${entry.categoryId}-${entry.id}`}
           entry={entry}
-          villageName={villageNames[entry.villageId]}
-          categoryLabel={categoryLabels[entry.categoryId]}
-          isSelected={entry.id === selectedEntryId}
+          isSelected={`${entry.villageId}-${entry.categoryId}-${entry.id}` === selectedEntryId}
           onClick={onSelectEntry}
         />
       ))}
