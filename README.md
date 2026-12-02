@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/TypeScript-Language-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
   <img src="https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white" alt="Vite" />
 
-  <br />
+<br />
   
 A fan-made Clash of Clans encyclopedia built with React, bringing game information together in one place while I learn and improve my web development skills.
 
@@ -90,7 +90,7 @@ ClashZone is actively being developed.
 
 ### Jhon Renier Tambogon
 
-**Lead Developer**
+**Developer**
 
 Working on the development, design, and implementation of ClashZone.
 
