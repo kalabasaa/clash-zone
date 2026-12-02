@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
-import type { Category, GameEntry, Village } from '../../data/gameData'
+import { structureCategoryIds, type Category, type GameEntry, type Village } from '../../data/gameData'
 import { DetailsTabs } from './DetailsTabs'
 import { Stats } from './Stats'
 import { Details } from './Details'
@@ -34,6 +34,7 @@ export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext
   const imgFailed = sourceIndex >= sources.length
   const levelNumbers = (entry.levels ?? []).map((l) => l.level)
   const hasLevels = levelNumbers.length > 1
+  const isStructure = (structureCategoryIds as readonly string[]).includes(entry.categoryId)
   const canStepDown = levelIndex > 0
   const canStepUp = levelIndex < levelNumbers.length - 1
 
@@ -61,7 +62,7 @@ export function DetailsPanel({ entry, village, category, onClose, onPrev, onNext
             {entry.name.charAt(0)}
           </div>
         )}
-        {hasLevels && (
+        {hasLevels && isStructure && (
           <>
             <button
               type="button"

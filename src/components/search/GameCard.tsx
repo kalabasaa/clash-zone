@@ -7,7 +7,7 @@ type GameCardProps = {
   onClick?: (entry: GameEntry) => void
 }
 
-/** Deliberately simple: image and name. Everything else lives in the details panel. */
+// reusable card for the list , showing only image and title 
 export function GameCard({ entry, isSelected, onClick }: GameCardProps) {
   const sources = [entry.image, ...(entry.imageFallbacks ?? [])]
   const [sourceIndex, setSourceIndex] = useState(0)

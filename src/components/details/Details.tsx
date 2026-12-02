@@ -4,7 +4,7 @@ type DetailsProps = {
   entry: GameEntry
 }
 
-/** Non-numerical information. Anything the entry does not have is simply not rendered. */
+
 export function Details({ entry }: DetailsProps) {
   const rows: FieldRow[] = []
   if (entry.requirement) rows.push({ label: 'Unlocks at', value: entry.requirement })

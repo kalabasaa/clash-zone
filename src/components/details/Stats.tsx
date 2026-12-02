@@ -5,10 +5,12 @@ type StatsProps = {
   levelIndex?: number
 }
 
+//show available stats for each troops and structures
 export function Stats({ entry, levelIndex = 0 }: StatsProps) {
   const levels = entry.levels ?? []
   const rows = levels.length > 0 ? levels[levelIndex]?.stats ?? [] : entry.stats ?? []
 
+  //safe stop
   if (rows.length === 0 && levels.length === 0) {
     return <p className="details-empty">No numerical stats are available for this entry yet.</p>
   }

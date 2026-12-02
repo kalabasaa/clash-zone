@@ -7,6 +7,7 @@ type GameListProps = {
   onSelectEntry?: (entry: GameEntry) => void
 }
 
+// list of the cards 
 export function GameList({
   entries,
   selectedEntryId,

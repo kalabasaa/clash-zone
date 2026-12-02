@@ -59,7 +59,7 @@ function ExploreContent({
       ? initialCategoryId
       : null
 
-  const [searchTerm, setSearchTerm] = useState('')
+  const [searchTerm, setSearchTerm] = useState(searchParams.get('search') ?? '')
   const [selectedVillageId, setSelectedVillageId] = useState<string | null>(validVillage)
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(validCategory)
   const [sortKey, setSortKey] = useState<SortKey>('name')

@@ -18,10 +18,8 @@ type SearchPanelProps = {
   onSelectCategory: (categoryId: string | null) => void
 }
 
-/**
- * The Explore sidebar. The heading and search box stay put while the filters scroll on their own
- * (see `.explore-sidebar-scroll`), so the panel never drives the main content's scrollbar.
- */
+
+// The Explore sidebar. The heading and search box stay put while the filters scroll on their own
 export function SearchPanel({
   heading,
   isOpen,

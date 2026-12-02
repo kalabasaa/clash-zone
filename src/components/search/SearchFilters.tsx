@@ -1,5 +1,5 @@
 import type { Village } from '../../data/gameData'
-import { categoryIcon, villageIcon } from '../common/exploreIcons'
+import { categoryIcon, villageIcon } from '../../data/exploreIcons'
 import { Layers, LayoutGrid } from 'lucide-react'
 
 type FilterCategory = { id: string; label: string }
