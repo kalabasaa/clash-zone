@@ -82,6 +82,30 @@
   border-color: #c5d49c;
 }
 
+.credit-feature + .credit-feature {
+  margin-top: 24px;
+}
+
+.credit-feature.credit-moss {
+  background: var(--tint-moss);
+  border-color: #c5d49c;
+}
+
+.credit-feature.credit-sand {
+  background: #f7ecd2;
+  border-color: #e3d09a;
+}
+
+.credit-feature.credit-sky {
+  background: #deecf4;
+  border-color: #b4d0e1;
+}
+
+.credit-feature.credit-rose {
+  background: #f8e0dc;
+  border-color: #e6b9b2;
+}
+
 .page-section-inner .credit-feature h3 {
   margin: 0 0 8px;
   font-size: 1.4rem;

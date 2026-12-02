@@ -28,6 +28,12 @@ const villageCopy: Record<string, string> = {
     'The cooperative village-building experience, featuring districts, capital buildings, troops, spells, and other related content.',
 }
 
+const villageImages: Record<string, string> = {
+  'home-village': '/imgs/bases/TownHall.webp',
+  'builder-base': '/imgs/bases/BuilderHall.webp',
+  'clan-capital': '/imgs/bases/CapitalHall.webp',
+}
+
 const goals: { Icon: ComponentType<{ className?: string; strokeWidth?: number }>; title: string; text: string }[] = [
   { Icon: Layers, title: 'Build a complete web application', text: 'Experience the process of planning, structuring, developing, and improving a multi-page website.' },
   { Icon: Code, title: 'Understand React development', text: 'Learn component-based architecture, reusable components, props, state, and how different parts of an application work together.' },
@@ -52,10 +58,10 @@ const tech: { name: string; text: string; Logo: ComponentType<{ className?: stri
 ]
 
 const IMG = {
-  forrest: '/imgs/banners/forrest.jpg',
-  sky: '/imgs/banners/sky.webp',
-  chaos: '/imgs/banners/chaos.webp',
-  night: '/imgs/banners/night.webp',
+  forrest: '/imgs/banners/Builder_Base_2.webp',
+  sky: '/imgs/banners/September.webp',
+  chaos: '/imgs/banners/TTRPG.webp',
+  night: '/imgs/banners/Clan_Capital_3.webp',
 }
 
 const COC_TAG = '#GRUJYGJ82'
@@ -109,7 +115,7 @@ export default function About() {
       <PageHero
         title="About ClashZone"
         subtitle="A fan-made Clash of Clans encyclopedia built as a personal learning project by an aspiring developer."
-        image="/imgs/banners/river.webp"
+        image="/imgs/banners/header_banner/HammerJam_BuilderSwarm.webp"
       />
 
       <section className="page-section texture-dots">
@@ -121,31 +127,30 @@ export default function About() {
               <h3 className="profile-name">Renier Tambogon</h3>
               <p className="profile-alias">online as kalabasaa</p>
 
-              <p>I'm a web developer with a particular interest in backend development. I've always been
-                fascinated by how systems are structured, how their different parts work together, and
-                the architecture behind the applications we use.</p>
+                <p>I'm a backend developer, but I also understand frontend development.
+                     I built ClashZone using React, so I guess that makes me a bit of a full-stack 
+                     developer? I'm not entirely sure, hahahha.</p>
 
-              <p>I also have a background in graphic design, having previously worked as a layout artist for
-                my university's official publications, where I used Adobe Photoshop to bring ideas to life.</p>
+                <p>I also do graphic design using Photoshop and Illustrator,
+                     which makes me a layout graphic artist as well, hahaah.</p>
 
-              <p>I enjoy building things, experimenting with different technologies, and sometimes breaking
-                things I don't fully understand just to figure out how they work. For me, every project is
-                an opportunity to explore, learn, and turn ideas into something useful. I'm always looking
-                for ways to improve, discover something new, and build better things along the way.</p>
-
-              <p></p>
+                <p>My next target is to learn Rust and explore systems programming.
+                     Part of the reason is that I want to keep learning and developing 
+                     skills that AI might not easily replace.</p>
+                            <p></p>
             </div>
           </div>
           <p className="pull-quote">
-            ClashZone is one way I bring those interests together. It gives me an opportunity to work on something I
-            genuinely enjoy while challenging myself to become a better developer.
+          <p>I created ClashZone to give myself a reason to learn React and put what I've 
+            learned into practice. I'm still learning and definitely not a React expert, 
+            but building this project gives me a chance to improve as I go.</p>
           </p>
-          <dl className="fact-grid">
+            <dl className="fact-grid">
             <div className="panel fact"><dt>Name</dt><dd>Renier Jhon Tambogon</dd></div>
-            <div className="panel fact"><dt>username</dt><dd>kalabasaa</dd></div>
-            <div className="panel fact"><dt>Field</dt><dd>Web Software Development</dd></div>
-            <div className="panel fact"><dt>Education</dt><dd>BS Information Technology</dd></div>
-          </dl>
+            <div className="panel fact"><dt>Username</dt><dd>kalabasaa</dd></div>
+            <div className="panel fact"><dt>Field</dt><dd>Web Development</dd></div>
+            <div className="panel fact"><dt>Focus</dt><dd>Backend Development</dd></div>
+            </dl>
         </div>
       </section>
 
@@ -170,7 +175,7 @@ export default function About() {
           <div className="village-trio">
             {villages.map((v, i) => (
               <article className="panel village-tile" key={v.id}>
-                <img className={`tone-${i}`} src={v.hallImage} alt="" loading="lazy" />
+                <img className={`tone-${i}`} src={villageImages[v.id] ?? v.hallImage} alt="" loading="lazy" />
                 <h3>{v.name}</h3>
                 <p>{villageCopy[v.id]}</p>
               </article>
@@ -190,24 +195,21 @@ export default function About() {
           <h2>Why I Built ClashZone</h2>
           <article className="panel why-card">
             <p className="why-lead">
-              I started ClashZone because I wanted to build something around a game I've enjoyed playing for years.
+            I made ClashZone because I enjoy playing Clash of Clans and wanted to build
+             something around it.
             </p>
-            <p>ClashZone started with a simple idea: combine a game I enjoy with something I want to get better at.</p>
+
             <p>
-              I'm not a pro player, just an ordinary player who enjoys Clash of Clans. The game has so much content
-              spread across different villages, troops, heroes, buildings, equipment, and more. I thought it would be
-              interesting to bring all that information together in one place and turn it into an encyclopedia.
+            There's a lot of content in the game, from troops and heroes to buildings, 
+            equipment, and different villages. I thought it would be useful to have all that 
+            information in one place, so I decided to make an encyclopedia for it.
             </p>
+
             <p>
-              But there's another reason I started this project. I wanted something that would challenge me as a
-              developer. Instead of just following tutorials or building small exercises, I wanted to work on
-              something of my own and experience what it's like to build a complete website, from planning its
-              structure and designing the interface to writing the code and organizing the data.
-            </p>
-            <p>
-              I'm using ClashZone as a way to learn by actually building things. I get to experiment with
-              technologies, make mistakes, figure out problems, and understand why things work the way they do.
-              There's still a lot I want to improve, and that's part of what makes this project worth working on.
+            I also wanted a reason to learn React and actually use what I've been studying. 
+            I'm still learning, so I don't expect everything to be perfect. I just wanted 
+            to build something of my own, figure things out along the way,
+            and get better at it.
             </p>
           </article>
         </div>

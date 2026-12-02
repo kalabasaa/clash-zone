@@ -71,12 +71,15 @@
   gap: 8px;
 }
 
-.village-tile img {
+.page-section-inner .village-tile img {
   width: 88px;
   height: 88px;
   object-fit: contain;
-  padding: 10px;
-  border-radius: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .page-section-inner .village-tile h3 {

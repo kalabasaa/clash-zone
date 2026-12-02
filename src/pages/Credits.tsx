@@ -37,18 +37,18 @@ export default function Credits() {
       <PageHero
         title="Credits"
         subtitle="ClashZone uses third-party fonts, images, packages, and resources to create its visual experience. We acknowledge the original creators and sources of these materials."
-        image="/imgs/banners/beach.webp"
+        image="/imgs/banners/header_banner/Clashiversary14.webp"
       />
 
       <section className="page-section texture-dots">
         <div className="page-section-inner page-section-inner-wide">
           <h2>Special Thanks</h2>
-          <article className="panel credit-feature">
+          <article className="panel credit-feature credit-moss">
             <div>
               <h3>clash-of-clans-data</h3>
               <p>
                 A special acknowledgment to <strong>chiefpansancolt</strong> for creating and maintaining this
-                community package, which provides structured Clash of Clans game data and related resources that help
+                community package, which provides structured Clash of Clans game data and image assets that help
                 power ClashZone's encyclopedia experience.
               </p>
               <p>
@@ -56,8 +56,12 @@ export default function Credits() {
                 content across its different villages. We sincerely appreciate the time and effort invested in
                 maintaining this resource and making it available to the developer community.
               </p>
+              <p>
+                <strong>Used for:</strong> Game data and images
+              </p>
               <div className="credit-links">
-                <Button label="Project" color="#333" href="https://github.com/chiefpansancolt/clash-of-clans-data" />
+                <Button label="npm Package" color="#E63946" href="https://www.npmjs.com/package/clash-of-clans-data" />
+                <Button label="GitHub Repository" color="#333" href="https://github.com/chiefpansancolt/clash-of-clans-data" />
                 <Button label="Maintainer" color="#c9972f" href="https://github.com/chiefpansancolt" />
                 <Button label="Documentation" color="#4a8a3a" href="https://coc-data.chiefpansancolt.dev/" />
               </div>
@@ -66,12 +70,77 @@ export default function Credits() {
               </p>
             </div>
           </article>
+
+          <article className="panel credit-feature credit-sand">
+            <div>
+              <h3>Clash of Clans Wiki</h3>
+              <p>
+                Thank you to the Clash of Clans Wiki and the community members who maintain it. The wiki provided
+                images and visual references that assisted in developing ClashZone, and it remains a useful
+                community-built place to look things up.
+              </p>
+              <p>
+                <strong>Used for:</strong> Images and visual references
+              </p>
+              <div className="credit-links">
+                <Button label="Wiki Website" color="#4a8a3a" href="https://clashofclans.fandom.com/" />
+                <Button label="Wiki Community" color="#c9972f" href="https://clashofclans.fandom.com/wiki/Special:Community" />
+              </div>
+            </div>
+          </article>
+
+          <article className="panel credit-feature credit-sky">
+            <div>
+              <h3>Supercell Fan Kit</h3>
+              <p>
+                Thank you to Supercell for making official Fan Kit assets available to the fan community. These
+                official images and visual assets are one of the image sources used in ClashZone, and having them
+                offered for fan projects is genuinely appreciated.
+              </p>
+              <p>
+                <strong>Used for:</strong> Official images and visual assets
+              </p>
+              <div className="credit-links">
+                <Button label="Fan Kit" color="#4a8a3a" href="https://fankit.supercell.com/" />
+                <Button label="Supercell Creators" color="#c9972f" href="https://creators.supercell.com/" />
+                <Button label="Fan Content Policy" color="#333" href="https://supercell.com/en/fan-content-policy/" />
+              </div>
+              <p className="credit-disclaimer">
+                This material is unofficial and is not endorsed by Supercell. For more information see Supercell's Fan
+                Content Policy: www.supercell.com/fan-content-policy.
+              </p>
+            </div>
+          </article>
+
+          <article className="panel credit-feature credit-rose">
+            <div>
+              <h3>ClashKing Assets</h3>
+              <p>
+                Thank you to ClashKing for providing the game assets and data resources used in ClashZone. Its assets
+                site supplies both game images and game data, which support the pages that describe troops,
+                buildings, and other game content.
+              </p>
+              <p>
+                <strong>Used for:</strong> Images and game data
+              </p>
+              <div className="credit-links">
+                <Button label="GitHub Repository" color="#333" href="https://github.com/ClashKingInc/ClashKingAssets" />
+                <Button label="ClashKing Organization" color="#1C1C1C" href="https://github.com/ClashKingInc" />
+                <Button label="ClashKing Website" color="#c9972f" href="https://clashk.ing/" />
+                <Button label="Documentation" color="#4a8a3a" href="https://docs.clashk.ing/" />
+              </div>
+            </div>
+          </article>
+
+          <p className="credit-disclaimer">
+            ClashZone is not affiliated with or endorsed by the Clash of Clans Wiki or ClashKing.
+          </p>
         </div>
       </section>
 
       <PhotoBand
         compact
-        image="/imgs/banners/cave.jpg"
+        image="/imgs/banners/Clan_Capital_2.webp"
         quote="Great projects are built on the work of a generous community."
       />
 
@@ -84,7 +153,7 @@ export default function Credits() {
                 <span className="font-sample" style={{ fontFamily: f.family }} aria-hidden="true">
                   Aa
                 </span>
-                <h3>{f.name}</h3>
+                <h3 style={{ fontFamily: f.family }}>{f.name}</h3>
                 
                 <div className="font-glyphs" style={{ fontFamily: f.family }} aria-hidden="true">
                   <p>{glyphs.upper}</p>
@@ -104,60 +173,35 @@ export default function Credits() {
       </section>
 
       <section className="page-section texture-dots">
-        <div className="page-section-inner">
-          <h2>Images and Artwork</h2>
-          <article className="panel note-card">
-            <div>
-              <p>
-                Some of the images used across ClashZone, including banners and background artwork, were generated
-                with AI using Google's Gemini. They were created as original visuals to support the look and feel of
-                the site and are not taken from any specific artist's work.
-              </p>
-              <p>
-                Other visual references were discovered through Pinterest. Pinterest is a discovery and bookmarking
-                platform, not necessarily the original creator or copyright holder of the images shared there.
-                Original creators and source links should be credited individually whenever available.
-              </p>
-              
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section className="page-section texture-dots">
         <div className="page-section-inner page-section-inner-wide">
-            <h2>Icons</h2>
-            <div className="card-grid">
+          <h2>Icons</h2>
+          <div className="card-grid">
             <article className="panel font-card">
-                <h3>Tech Stack Icons</h3>
-                <p>
-                Special thanks to Tech Stack Icons for making a wide range of 
-                recognizable technology icons available, helping showcase the tools and technologies used in ClashZone.
-                </p>
-                <div className="font-meta">
+              <h3>Tech Stack Icons</h3>
+              <p>
+                Special thanks to Tech Stack Icons for making a wide range of recognizable technology icons available,
+                helping showcase the tools and technologies used in ClashZone.
+              </p>
+              <div className="font-meta">
                 <Button label="Website" color="#4a8a3a" href="https://www.tech-stack-icons.com/" />
                 <Button label="Package" color="#E63946" href="https://www.npmjs.com/package/tech-stack-icons" />
-                </div>
+              </div>
             </article>
 
             <article className="panel font-card">
-                <h3>Lucide React</h3>
-                <p>
-                We appreciate the Lucide contributors for their continued work on an open-source icon 
-                library that helps bring clarity and visual consistency to ClashZone's interface.
-                </p>
-                <div className="font-meta">
+              <h3>Lucide React</h3>
+              <p>
+                We appreciate the Lucide contributors for their continued work on an open-source icon library that
+                helps bring clarity and visual consistency to ClashZone's interface.
+              </p>
+              <div className="font-meta">
                 <Button label="Website" color="#4a8a3a" href="https://lucide.dev/" />
                 <Button label="Github" color="#1C1C1C" href="https://github.com/lucide-icons/lucide" />
-                </div>
+              </div>
             </article>
-            </div>
+          </div>
         </div>
       </section>
-
-   
-
-    
 
       <SectionDivider from="var(--card)" to="var(--bg)" />
 
@@ -171,9 +215,25 @@ export default function Credits() {
                 characters, and intellectual property belong to their respective owners, including Supercell.
               </p>
               <p>
+                The names, troops, buildings, artwork, and other game content shown on ClashZone remain the property
+                of Supercell. They appear here only to display, identify, and discuss the game for fans, following the
+                rules in Supercell's Fan Content Policy.
+              </p>
+              <p>
+                That policy also asks fan projects not to suggest that Supercell sponsors, created, or endorses them,
+                which is why we want to be clear about what ClashZone is and isn't.
+              </p>
+              <p>
                 ClashZone is an independent, fan-made educational project and is not affiliated with, endorsed,
                 sponsored, or specifically approved by Supercell.
               </p>
+              <p>
+                Because the game changes regularly, information on ClashZone may not always match the current version
+                of Clash of Clans. For official information, please refer to the game itself.
+              </p>
+              <div className="credit-links">
+                <Button label="Fan Content Policy" color="#333" href="https://supercell.com/en/fan-content-policy/" />
+              </div>
             </div>
           </article>
         </div>
