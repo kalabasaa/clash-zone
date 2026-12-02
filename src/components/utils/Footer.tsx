@@ -24,7 +24,16 @@ export default function Footer() {
         <div className="footer-brand">
           <strong className="footer-logo">ClashZone</strong>
           <p>A fan-made Clash of Clans reference site.</p>
+
+          <br />
+          <h2>Disclaimer</h2>
+          <p>
+            ClashZone is an independent fan-made site, not affiliated with or endorsed by Supercell. All game names,
+            images, and trademarks belong to their owners.
+          </p>
         </div>
+       
+       
 
         <nav className="footer-explore" aria-label="Footer">
           <h2>Explore</h2>
@@ -78,13 +87,7 @@ export default function Footer() {
       </div>
 
       <div className="footer-bottom">
-        <section className="footer-disclaimer">
-          <h2>Disclaimer</h2>
-          <p>
-            ClashZone is an independent fan-made site, not affiliated with or endorsed by Supercell. All game names,
-            images, and trademarks belong to their owners.
-          </p>
-        </section>
+      
 
         <div className="footer-legal">
           <small>&copy; 2026 ClashZone. All rights reserved.</small>
