@@ -1,14 +1,16 @@
-import { builder, clanCapital, home, rankedBattles, } from "clash-of-clans-data";
+import { builder, clanCapital, home, rankedBattles } from 'clash-of-clans-data'
 
 import { getEntryImage, getLevelImage } from '../helpers/imagePaths'
 import rawData from './gamedata.json'
 
+// A category tile shown inside a village
 export type Category = {
   id: string
   label: string
   icon: string
 }
 
+// One of the three villages with its intro and categories
 export type Village = {
   id: string
   name: string
@@ -17,17 +19,20 @@ export type Village = {
   categories: Category[]
 }
 
+// A ranked league shown on the home page
 export type League = {
   id: string
   name: string
   image: string
 }
 
+// A label and value pair shown in a stats table
 export type FieldRow = {
   label: string
   value: string | number
 }
 
+// Stats and images for a single level of an entry
 export type LevelStats = {
   level: number
   stats: FieldRow[]
@@ -36,6 +41,7 @@ export type LevelStats = {
   images?: Record<string, string>
 }
 
+// A troop, building or other item as the pages display it
 export type GameEntry = {
   id: string
   name: string
@@ -51,20 +57,237 @@ export type GameEntry = {
   details?: FieldRow[]
 }
 
+// A category on the explore pages and the villages that have it
 export type ExploreCategory = {
   id: string
   label: string
   villageIds: string[]
 }
 
+// The three village ids
+export type VillageId = 'home-village' | 'builder-base' | 'clan-capital'
+
+// Ore amounts needed for an upgrade
+export type OreCost = {
+  shinyOre: number
+  glowyOre: number
+  starryOre: number
+}
+
+// Numbers for one level of an item, taken from gamedata.json
+export type LevelInfo = {
+  level: number
+  hitpoints?: number
+  damagePerSecond?: number
+  damage?: number
+  duration?: number
+  radius?: number
+  healOnActivation?: number
+  attackInterval?: number
+  attackRange?: number
+  townHallLevel?: number
+  laboratoryLevel?: number
+  requiredBuildingLevel?: number
+  upgradeCost?: number
+  upgradeResource?: string
+  upgradeTime?: string
+  upgradeTimeSeconds?: number
+  oreCost?: OreCost
+}
+
+// A cleaned up item built from gamedata.json
+export type GameItem = {
+  id: string
+  name: string
+  description: string
+  village: VillageId
+  category: string
+  image: string
+  upgradeResource?: string
+  productionBuilding?: string
+  productionBuildingLevel?: number
+  targets?: string
+  housingSpace?: number
+  attackInterval?: number
+  attackRange?: number
+  movementSpeed?: number
+  wardenWeight?: number
+  healerWeight?: number
+  rarity?: string
+  hero?: string
+  width?: number
+  type?: string
+  isSuperTroop?: boolean
+  isSeasonal?: boolean
+  isSquad?: boolean
+  maxLevel: number
+  levels: LevelInfo[]
+}
+
+// A loosely typed item coming from the clash-of-clans-data package
+type RawItem = {
+  id?: string
+  name?: string
+  description?: string
+  image?: unknown
+  images?: Record<string, unknown>
+  levels?: RawLevel[]
+  [key: string]: unknown
+}
+
+// A loosely typed level coming from the clash-of-clans-data package
+type RawLevel = {
+  level?: number
+  images?: Record<string, unknown>
+  [key: string]: unknown
+}
+
+// A single level record in gamedata.json
+type JsonLevel = Record<string, any>
+
+// A single item record in gamedata.json
+type JsonItem = {
+  _id: number
+  name: string
+  info?: string
+  village?: string
+  levels?: JsonLevel[]
+  [key: string]: any
+}
+
+// Says which package methods feed a village and category
+type CategorySource = {
+  villageId: string
+  categoryId: string
+  provider: Record<string, any>
+  methods: string[]
+}
+
+// Turns a name into a lowercase hyphenated id
+const slugify = (value: string): string =>
+  value
+    .toLowerCase()
+    .replace(/['’.]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+
+// Removes undefined and null fields from an object
+const compact = <T extends object>(value: T): T =>
+  Object.fromEntries(
+    Object.entries(value).filter(([, v]) => v !== undefined && v !== null)
+  ) as T
+
+// Formats a number with thousands separators
+const format = (value: number) => value.toLocaleString('en-US')
+
+// Converts milliseconds to seconds
+const toSeconds = (ms?: number) => (typeof ms === 'number' ? ms / 1000 : undefined)
+
+// Converts hundredths of a tile to tiles
+const toTiles = (hundredths?: number) => (typeof hundredths === 'number' ? hundredths / 100 : undefined)
+
+// Maps the raw village value to a village id
+const villageFromRaw = (raw?: string): VillageId =>
+  raw === 'builderBase' ? 'builder-base' : 'home-village'
+
+// Turns an item name into its image file name
+const assetName = (name: string): string =>
+  name
+    .toLowerCase()
+    .replace(/’/g, "'")
+    .replace(/ /g, '_')
+    .replace(/[.?]/g, '')
+
+// Formats seconds as the two largest units, like 2d 4h
+export function formatDuration(totalSeconds: number): string {
+  if (!totalSeconds) return 'Instant'
+
+  const units: [string, number][] = [['d', 86400], ['h', 3600], ['m', 60], ['s', 1]]
+  const parts: string[] = []
+  let remaining = totalSeconds
+
+  for (const [label, size] of units) {
+    const amount = Math.floor(remaining / size)
+    if (amount > 0) {
+      parts.push(`${amount}${label}`)
+      remaining -= amount * size
+    }
+    if (parts.length === 2) break
+  }
+
+  return parts.join(' ')
+}
+
+// Builds stat rows and drops the ones with no value
+const rowsOf = (pairs: [string, string | number | undefined][]): FieldRow[] =>
+  pairs
+    .filter((pair): pair is [string, string | number] => pair[1] !== undefined)
+    .map(([label, value]) => ({ label, value }))
+
+// Keeps the first item for each key, in the original order
+function uniqueBy<T, K>(items: T[], keyOf: (item: T) => K): T[] {
+  const seen = new Set<K>()
+  return items.filter(item => {
+    const key = keyOf(item)
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+// Category ids that belong to the army pages
+export const armyCategoryIds = [
+  'troops',
+  'seasonal-troops',
+  'heroes',
+  'hero-equipment',
+  'guardians',
+  'pets',
+  'spells',
+  'siege-machines',
+] as const
+
+// Category ids that belong to the structures pages
+export const structureCategoryIds = [
+  'army',
+  'crafted',
+  'defenses',
+  'resources',
+  'town-hall',
+  'traps',
+  'walls',
+] as const
+
+// Display names for every category id
+const categoryLabels: Record<string, string> = {
+  troops: 'Troops',
+  heroes: 'Heroes',
+  'hero-equipment': 'Hero Equipment',
+  guardians: 'Guardians',
+  'seasonal-troops': 'Seasonal Troops',
+  pets: 'Pets',
+  spells: 'Spells',
+  'siege-machines': 'Siege Machines',
+  army: 'Army',
+  crafted: 'Crafted',
+  defenses: 'Defenses',
+  resources: 'Resources',
+  'town-hall': 'Town Hall',
+  traps: 'Traps',
+  walls: 'Walls',
+}
+
+// Path of a category icon image
 const icon = (id: string) => `/imgs/categories/${id}.webp`
 
+// Creates a category with its icon
 const cat = (id: string, label: string): Category => ({
   id,
   label,
   icon: icon(id),
 })
 
+// The three villages with their intro text and categories
 export const villages: Village[] = [
   {
     id: 'home-village',
@@ -119,47 +342,31 @@ export const villages: Village[] = [
   },
 ]
 
+// Intro text for the ranks section
 export const ranksIntro =
   'Track the competitive ranks of Clash of Clans. Participate in Ranked Battles, earn trophies, and work your way through the Ranked League system toward Legend League.'
 
+// All ranked leagues from the data package
 const rankedLeagues = rankedBattles().leagues().get()
 
-export const leagues: League[] = rankedLeagues
-  .slice(1)
-  .filter((league, index, array) =>
-    array.findIndex(
-      item => item.leagueGroup === league.leagueGroup
-    ) === index
-  )
+// One league per group, skipping the first unranked one
+export const leagues: League[] = uniqueBy(rankedLeagues.slice(1), league => league.leagueGroup)
   .map(({ id, leagueGroup, image }) => ({
     id,
     name: leagueGroup,
     image: `/${image}`,
   }))
 
-type RawItem = {
-  id?: string
-  name?: string
-  description?: string
-  image?: unknown
-  images?: Record<string, unknown>
-  levels?: RawLevel[]
-  [key: string]: unknown
-}
-
-type RawLevel = {
-  level?: number
-  images?: Record<string, unknown>
-  [key: string]: unknown
-}
-
+// Image used when an item has no image of its own
 const fallbackImage = (id: string) => `/imgs/entries/${id}.webp`
 
+// Makes an image path start with a slash
 const imagePath = (path?: unknown): string | undefined => {
   if (typeof path !== 'string' || !path) return undefined
   return path.startsWith('/') ? path : `/${path}`
 }
 
+// Returns a string, or the first string inside an object
 const firstString = (value: unknown): string | undefined => {
   if (typeof value === 'string') return value
   if (value && typeof value === 'object') {
@@ -170,12 +377,14 @@ const firstString = (value: unknown): string | undefined => {
   return undefined
 }
 
+// Turns a key like hitPoints into Hit Points
 const formatLabel = (value: string): string =>
   value
     .replace(/([a-z])([A-Z])/g, '$1 $2')
     .replace(/[-_]/g, ' ')
     .replace(/\b\w/g, char => char.toUpperCase())
 
+// Flattens an object into label and value rows
 function toRows(
   data: unknown,
   prefix = '',
@@ -222,6 +431,7 @@ function toRows(
   return rows
 }
 
+// Calls one query method on the data package and returns its items
 function getItems(
   provider: Record<string, any>,
   method: string
@@ -243,6 +453,7 @@ function getItems(
   return result && typeof result === 'object' ? [result as RawItem] : []
 }
 
+// Gathers items from several methods without duplicates
 function collectItems(
   provider: Record<string, any>,
   methods: string[]
@@ -251,14 +462,10 @@ function collectItems(
     getItems(provider, method)
   )
 
-  return items.filter((item, index, array) => {
-    const id = item.id ?? item.name
-    return array.findIndex(
-      other => (other.id ?? other.name) === id
-    ) === index
-  })
+  return uniqueBy(items, item => item.id ?? item.name)
 }
 
+// Picks the best image path for a raw item
 function getItemImage(item: RawItem): string {
   const firstLevel = item.levels?.[0]
 
@@ -274,6 +481,7 @@ function getItemImage(item: RawItem): string {
   )
 }
 
+// Converts raw levels into level stats with images
 function mapLevels(levels: RawLevel[] = []): LevelStats[] {
   return levels.map(level => {
     const images = level.images
@@ -303,6 +511,7 @@ function mapLevels(levels: RawLevel[] = []): LevelStats[] {
   })
 }
 
+// Converts a raw package item into a game entry
 function mapGameEntry(
   item: RawItem,
   villageId: string,
@@ -347,17 +556,12 @@ function mapGameEntry(
   }
 }
 
+// Data package query objects for each village
 const homeData = home()
 const builderData = builder()
 const capitalData = clanCapital()
 
-type CategorySource = {
-  villageId: string
-  categoryId: string
-  provider: Record<string, any>
-  methods: string[]
-}
-
+// Which package methods fill each structure category
 const structureSources: CategorySource[] = [
   {
     villageId: 'home-village',
@@ -449,26 +653,7 @@ const structureSources: CategorySource[] = [
   },
 ]
 
-export const armyCategoryIds = [
-  'troops',
-  'seasonal-troops',
-  'heroes',
-  'hero-equipment',
-  'guardians',
-  'pets',
-  'spells',
-  'siege-machines',
-] as const
-
-export const structureCategoryIds = [
-  'army',
-  'crafted',
-  'defenses',
-  'resources',
-  'town-hall',
-  'traps',
-  'walls',
-] as const
+// Image folder group for every structure, per village
 const STRUCTURE_GROUPS: Record<string, Record<string, string[]>> = {
   'home-village': {
     '': ['town-hall'],
@@ -547,11 +732,16 @@ const STRUCTURE_GROUPS: Record<string, Record<string, string[]>> = {
     walls: ['wall'],
   },
 }
+
+// Structure names whose image folder uses a different name
 const STRUCTURE_ALIASES: Record<string, string> = {
   'builder-base/botos-shack': 'bob-control',
 }
+
+// Structures whose images sit directly in their folder
 const FLAT_STRUCTURES = new Set(['home-village/wall'])
 
+// Maps an image folder group to its category id
 const GROUP_CATEGORIES: Record<string, string> = {
   '': 'town-hall',
   halls: 'town-hall',
@@ -565,6 +755,7 @@ const GROUP_CATEGORIES: Record<string, string> = {
   walls: 'walls',
 }
 
+// Lookup tables from village and structure slug to image folder and category
 const STRUCTURE_FOLDERS = new Map<string, string>()
 const STRUCTURE_CATEGORY_BY_FOLDER = new Map<string, string>()
 for (const [village, groups] of Object.entries(STRUCTURE_GROUPS)) {
@@ -577,6 +768,7 @@ for (const [village, groups] of Object.entries(STRUCTURE_GROUPS)) {
   }
 }
 
+// Turns a structure name into its folder slug
 function structureSlug(name: string): string {
   return name
     .toLowerCase()
@@ -585,14 +777,17 @@ function structureSlug(name: string): string {
     .replace(/^-+|-+$/g, '')
 }
 
+// Remembers structures already warned about so each logs once
 const warnedStructures = new Set<string>()
 
+// Finds the category id of a structure from its name
 function structureCategoryFor(village: string, name: string): string | undefined {
   const raw = structureSlug(name)
   const id = STRUCTURE_ALIASES[`${village}/${raw}`] ?? raw
   return STRUCTURE_CATEGORY_BY_FOLDER.get(`${village}/${id}`)
 }
 
+// Builds the base image path of a structure
 function structureBase(village: string, category: string, name: string): string {
   const raw = structureSlug(name)
   const id = STRUCTURE_ALIASES[`${village}/${raw}`] ?? raw
@@ -611,11 +806,8 @@ function structureBase(village: string, category: string, name: string): string 
   return `/assets/structures/${village}/${folder}${variant}`
 }
 
-function structureLevelImages(
-  item: { village: string; category: string; name: string },
-  level: number
-) {
-  const base = structureBase(item.village, item.category, item.name)
+// Returns the level image and the lower levels to fall back to, from a structure base path
+function levelImagesFromBase(base: string, level: number) {
   const lower = Array.from(
     { length: Math.max(0, Math.min(level - 1, 8)) },
     (_, i) => `${base}/level-${level - 1 - i}.webp`
@@ -627,7 +819,17 @@ function structureLevelImages(
   }
 }
 
-export const gameEntries: GameEntry[] = structureSources
+// Returns a structure level image and fallbacks, working out the base path from the structure
+function structureLevelImages(
+  item: { village: string; category: string; name: string },
+  level: number
+) {
+  return levelImagesFromBase(structureBase(item.village, item.category, item.name), level)
+}
+
+// Clan Capital structures built from the data package
+export const gameEntries: GameEntry[] = uniqueBy(
+  structureSources
   .filter(source => source.villageId === 'clan-capital')
   .flatMap(source =>
     collectItems(source.provider, source.methods).flatMap(item => {
@@ -635,179 +837,27 @@ export const gameEntries: GameEntry[] = structureSources
       if (!category) return []
 
       const entry = mapGameEntry(item, source.villageId, category)
-      const ref = { village: entry.villageId, category, name: entry.name }
+      const base = structureBase(entry.villageId, category, entry.name)
 
       return [
         {
           ...entry,
-          image: structureLevelImages(ref, entry.levels?.[0]?.level ?? 1).image,
+          image: levelImagesFromBase(base, entry.levels?.[0]?.level ?? 1).image,
           levels: entry.levels?.map(level => ({
             ...level,
-            ...structureLevelImages(ref, level.level),
+            ...levelImagesFromBase(base, level.level),
           })),
         },
       ]
     })
-  )
-  .filter(
-    (entry, index, array) =>
-      array.findIndex(
-        other => other.categoryId === entry.categoryId && other.id === entry.id
-      ) === index
-  )
+  ),
+  entry => `${entry.categoryId}/${entry.id}`
+)
 
-const categoryLabels: Record<string, string> = {
-  troops: 'Troops',
-  heroes: 'Heroes',
-  'hero-equipment': 'Hero Equipment',
-  guardians: 'Guardians',
-  'seasonal-troops': 'Seasonal Troops',
-  pets: 'Pets',
-  spells: 'Spells',
-  'siege-machines': 'Siege Machines',
-  army: 'Army',
-  crafted: 'Crafted',
-  defenses: 'Defenses',
-  resources: 'Resources',
-  'town-hall': 'Town Hall',
-  traps: 'Traps',
-  walls: 'Walls',
-}
-
-export function buildExploreCategories(
-  ids: readonly string[]
-): ExploreCategory[] {
-  return ids.map(id => ({
-    id,
-    label: categoryLabels[id] ?? id,
-    villageIds: villagesWithItems(id),
-  }))
-}
-
-export function entriesInCategories(
-  ids: readonly string[]
-): GameEntry[] {
-  const wanted = new Set<string>(ids)
-
-  return allEntries().filter(entry =>
-    wanted.has(entry.categoryId)
-  )
-}
-
-export function categoryRoute(
-  categoryId: string
-): '/army' | '/structures' {
-  return (armyCategoryIds as readonly string[]).includes(categoryId)
-    ? '/army'
-    : '/structures'
-}
-
-export type VillageId = 'home-village' | 'builder-base' | 'clan-capital'
-
-export type OreCost = {
-  shinyOre: number
-  glowyOre: number
-  starryOre: number
-}
-
-export type LevelInfo = {
-  level: number
-  hitpoints?: number
-  damagePerSecond?: number
-  damage?: number
-  duration?: number
-  radius?: number
-  healOnActivation?: number
-  attackInterval?: number
-  attackRange?: number
-  townHallLevel?: number
-  laboratoryLevel?: number
-  requiredBuildingLevel?: number
-  upgradeCost?: number
-  upgradeResource?: string
-  upgradeTime?: string
-  upgradeTimeSeconds?: number
-  oreCost?: OreCost
-}
-
-export type GameItem = {
-  id: string
-  name: string
-  description: string
-  village: VillageId
-  category: string
-  image: string
-  upgradeResource?: string
-  productionBuilding?: string
-  productionBuildingLevel?: number
-  targets?: string
-  housingSpace?: number
-  attackInterval?: number
-  attackRange?: number
-  movementSpeed?: number
-  wardenWeight?: number
-  healerWeight?: number
-  rarity?: string
-  hero?: string
-  width?: number
-  type?: string
-  isSuperTroop?: boolean
-  isSeasonal?: boolean
-  isSquad?: boolean
-  maxLevel: number
-  levels: LevelInfo[]
-}
-
-type JsonLevel = Record<string, any>
-
-type JsonItem = {
-  _id: number
-  name: string
-  info?: string
-  village?: string
-  levels?: JsonLevel[]
-  [key: string]: any
-}
-
+// The raw gamedata.json grouped by item kind
 const dataset = rawData as unknown as Record<string, JsonItem[]>
 
-const slugify = (value: string): string =>
-  value
-    .toLowerCase()
-    .replace(/['’.]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-
-const villageFromRaw = (raw?: string): VillageId =>
-  raw === 'builderBase' ? 'builder-base' : 'home-village'
-
-const compact = <T extends object>(value: T): T =>
-  Object.fromEntries(
-    Object.entries(value).filter(([, v]) => v !== undefined && v !== null)
-  ) as T
-
-const toSeconds = (ms?: number) => (typeof ms === 'number' ? ms / 1000 : undefined)
-const toTiles = (hundredths?: number) => (typeof hundredths === 'number' ? hundredths / 100 : undefined)
-
-export function formatDuration(totalSeconds: number): string {
-  if (!totalSeconds) return 'Instant'
-
-  const units: [string, number][] = [['d', 86400], ['h', 3600], ['m', 60], ['s', 1]]
-  const parts: string[] = []
-  let remaining = totalSeconds
-
-  for (const [label, size] of units) {
-    const amount = Math.floor(remaining / size)
-    if (amount > 0) {
-      parts.push(`${amount}${label}`)
-      remaining -= amount * size
-    }
-    if (parts.length === 2) break
-  }
-
-  return parts.join(' ')
-}
-
+// Describes which targets an item can attack
 function toTargets(raw: JsonItem): string | undefined {
   const air = raw.is_air_targeting === true
   const ground = raw.is_ground_targeting === true
@@ -817,6 +867,7 @@ function toTargets(raw: JsonItem): string | undefined {
   return undefined
 }
 
+// Converts a gamedata.json level into level info
 function toLevelInfo(raw: JsonLevel, upgradeResource?: string): LevelInfo {
   const cost = raw.upgrade_cost ?? raw.build_cost
   const seconds = raw.upgrade_time ?? raw.build_time
@@ -849,15 +900,10 @@ function toLevelInfo(raw: JsonLevel, upgradeResource?: string): LevelInfo {
   })
 }
 
-const assetName = (name: string): string =>
-  name
-    .toLowerCase()
-    .replace(/’/g, "'")
-    .replace(/ /g, '_')
-    .replace(/[.?]/g, '')
-
+// Categories whose images are single files instead of folders
 const FLAT_IMAGE_CATEGORIES = ['hero-equipment', 'spells']
 
+// Builds the Clan Capital spell image file name
 const capitalSpellFile = (name: string): string =>
   name
     .replace(/\s*spell$/i, '')
@@ -865,6 +911,7 @@ const capitalSpellFile = (name: string): string =>
     .trim()
     .replace(/\s+/g, '_')
 
+// Builds the icon and portrait paths of an army item
 function armyImages(village: string, category: string, name: string): { image: string; portrait?: string } {
   const folder = category === 'seasonal-troops' ? 'troops' : category
   const base = `/assets/army/${village}/${folder}`
@@ -876,28 +923,36 @@ function armyImages(village: string, category: string, name: string): { image: s
   return { image: `${base}/${file}/icon.webp`, portrait: `${base}/${file}/portrait.webp` }
 }
 
+// Villages searched for a matching image when the main one is missing
 const IMAGE_VILLAGES = ['home-village', 'clan-capital', 'builder-base']
 
+// Lists other image paths to try if the main one fails
 function alternateImages(village: string, category: string, name: string): string[] {
   const names = [name, name.replace(/s$/i, '')]
   const categories = category === 'siege-machines' || category === 'seasonal-troops' ? ['troops'] : [category]
+
+  const own = armyImages(village, category, name).image
 
   return IMAGE_VILLAGES.flatMap(other =>
     categories.flatMap(cat =>
       names.map(candidate => armyImages(other, cat, candidate).image)
     )
-  ).filter(path => path !== armyImages(village, category, name).image)
+  ).filter(path => path !== own)
 }
 
+// Structure category ids as a plain string list
 const STRUCTURE_CATEGORIES: string[] = [...structureCategoryIds]
 
+// Tells whether a category is a structure category
 const isStructureCategory = (category: string) => STRUCTURE_CATEGORIES.includes(category)
 
+// Main image path of an item
 const itemImage = (village: VillageId, category: string, name: string): string => {
   if (isStructureCategory(category)) return structureLevelImages({ village, category, name }, 1).image
   return armyImages(village, category, name).image
 }
 
+// Converts a gamedata.json record into a game item
 function toItem(raw: JsonItem, category: string, id: string): GameItem {
   const village = villageFromRaw(raw.village)
   const levels = (raw.levels ?? []).map(level => toLevelInfo(level, raw.upgrade_resource))
@@ -931,6 +986,7 @@ function toItem(raw: JsonItem, category: string, id: string): GameItem {
   })
 }
 
+// Builds the full list of items from every list in gamedata.json
 function buildCatalog(): GameItem[] {
   const seen = new Set<string>()
   const items: GameItem[] = []
@@ -963,50 +1019,75 @@ function buildCatalog(): GameItem[] {
   return items
 }
 
+// Every item built once at load time
 const catalog = buildCatalog()
 
-const itemsIn = (category: string, village?: VillageId): GameItem[] =>
-  catalog.filter(item => item.category === category && (!village || item.village === village))
-
-const findItem = (category: string, id: string, village?: VillageId): GameItem | undefined => {
-  const wanted = slugify(id)
-  return itemsIn(category, village).find(item => item.id === wanted)
+// Catalog items grouped by category, in catalog order
+const catalogByCategory = new Map<string, GameItem[]>()
+for (const item of catalog) {
+  const list = catalogByCategory.get(item.category)
+  if (list) list.push(item)
+  else catalogByCategory.set(item.category, [item])
 }
 
+// All items in a category, optionally for one village
+const itemsIn = (category: string, village?: VillageId): GameItem[] => {
+  const items = catalogByCategory.get(category) ?? []
+  return village ? items.filter(item => item.village === village) : items.slice()
+}
+
+// Finds one item by category, id and optional village
+const findItem = (category: string, id: string, village?: VillageId): GameItem | undefined => {
+  const wanted = slugify(id)
+  return catalogByCategory
+    .get(category)
+    ?.find(item => item.id === wanted && (!village || item.village === village))
+}
+
+// Finds one level of an item
 const levelOf = (item: GameItem | undefined, level: number): LevelInfo | undefined =>
   item?.levels.find(entry => entry.level === level)
 
+// Troop lookups
 export const getTroops = (village: VillageId) => itemsIn('troops', village)
 export const getTroop = (id: string, village: VillageId) => findItem('troops', id, village)
 export const getTroopLevel = (id: string, village: VillageId, level: number) =>
   levelOf(getTroop(id, village), level)
 
+// Seasonal troop lookups
 export const getSeasonalTroops = (village: VillageId) => itemsIn('seasonal-troops', village)
 
+// Hero lookups
 export const getHeroes = (village: VillageId) => itemsIn('heroes', village)
 export const getHero = (id: string, village: VillageId) => findItem('heroes', id, village)
 export const getHeroLevel = (id: string, village: VillageId, level: number) =>
   levelOf(getHero(id, village), level)
 
+// Guardian lookups
 export const getGuardians = (village: VillageId) => itemsIn('guardians', village)
 export const getGuardian = (id: string, village: VillageId) => findItem('guardians', id, village)
 
+// Spell lookups
 export const getSpells = (village: VillageId) => itemsIn('spells', village)
 export const getSpell = (id: string, village: VillageId) => findItem('spells', id, village)
 export const getSpellLevel = (id: string, village: VillageId, level: number) =>
   levelOf(getSpell(id, village), level)
 
+// Pet lookups
 export const getPets = (village: VillageId) => itemsIn('pets', village)
 export const getPet = (id: string, village: VillageId) => findItem('pets', id, village)
 
+// Siege machine lookups
 export const getSiegeMachines = (village: VillageId) => itemsIn('siege-machines', village)
 export const getSiegeMachine = (id: string, village: VillageId) =>
   findItem('siege-machines', id, village)
 
+// Hero equipment lookups, optionally for one hero
 export const getHeroEquipment = (hero?: string) =>
   itemsIn('hero-equipment').filter(item => !hero || slugify(item.hero ?? '') === slugify(hero))
 export const getEquipment = (id: string) => findItem('hero-equipment', id)
 
+// Building, defense, trap and wall lookups
 export const getBuildings = (village: VillageId) => itemsIn('buildings', village)
 export const getBuilding = (id: string, village: VillageId) => findItem('buildings', id, village)
 export const getDefenses = (village: VillageId) => itemsIn('defenses', village)
@@ -1016,26 +1097,42 @@ export const getTrap = (id: string, village: VillageId) => findItem('traps', id,
 export const getWalls = (village: VillageId) => itemsIn('walls', village)
 export const getWall = (id: string, village: VillageId) => findItem('walls', id, village)
 
+// Tells whether a category belongs to the army pages
 const isArmyCategory = (id: string) => (armyCategoryIds as readonly string[]).includes(id)
 
-const villagesWithItems = (category: string): string[] =>
-  villages
-    .filter(village => allEntries().some(entry => entry.villageId === village.id && entry.categoryId === category))
-    .map(village => village.id)
+// Village ids per category, built once from all entries
+let villageIdsByCategory: Map<string, Set<string>> | undefined
 
+// Builds the category to village ids index on first use
+function categoryVillageIndex(): Map<string, Set<string>> {
+  if (villageIdsByCategory) return villageIdsByCategory
+
+  const index = new Map<string, Set<string>>()
+  for (const entry of allEntries()) {
+    const ids = index.get(entry.categoryId)
+    if (ids) ids.add(entry.villageId)
+    else index.set(entry.categoryId, new Set([entry.villageId]))
+  }
+
+  villageIdsByCategory = index
+  return index
+}
+
+// Ids of the villages that have items in a category
+const villagesWithItems = (category: string): string[] => {
+  const ids = categoryVillageIndex().get(category)
+  return villages.filter(village => ids !== undefined && ids.has(village.id)).map(village => village.id)
+}
+
+// Villages that have at least one army entry
 export const armyVillages = (): Village[] =>
   villages.filter(village => armyEntries().some(entry => entry.villageId === village.id))
 
-const format = (value: number) => value.toLocaleString('en-US')
-
+// Shows a value, or the current and max value like 10 / 20
 const withMax = (current: number | undefined, max: number | undefined) =>
   current === undefined ? undefined : max !== undefined && max !== current ? `${format(current)} / ${format(max)}` : format(current)
 
-const rowsOf = (pairs: [string, string | number | undefined][]): FieldRow[] =>
-  pairs
-    .filter((pair): pair is [string, string | number] => pair[1] !== undefined)
-    .map(([label, value]) => ({ label, value }))
-
+// Builds the stat rows shown for one level of an item
 function levelRows(item: GameItem, level: LevelInfo): FieldRow[] {
   const last = item.levels[item.levels.length - 1]
   const hall = item.village === 'builder-base' ? 'Builder Hall' : 'Town Hall'
@@ -1065,15 +1162,18 @@ function levelRows(item: GameItem, level: LevelInfo): FieldRow[] {
   ])
 }
 
+// Remote image url used as a last fallback for an item
 function remoteImage(item: GameItem): string[] {
   const categoryId = item.category === 'siege-machines' || item.category === 'seasonal-troops' ? 'troops' : item.category
   const url = getEntryImage({ villageId: item.village, categoryId, name: item.name })
   return url ? [url] : []
 }
 
+// Converts a game item into the entry shape the pages use
 function toGameEntry(item: GameItem): GameEntry {
   const firstHall = item.levels[0]?.townHallLevel
   const structure = isStructureCategory(item.category)
+  const imageBase = structure ? structureBase(item.village, item.category, item.name) : ''
 
   return {
     id: item.id,
@@ -1092,7 +1192,7 @@ function toGameEntry(item: GameItem): GameEntry {
     levels: item.levels.map(level => ({
       level: level.level,
       stats: levelRows(item, level),
-      ...(structure ? structureLevelImages(item, level.level) : {}),
+      ...(structure ? levelImagesFromBase(imageBase, level.level) : {}),
     })),
     details: rowsOf([
       ['Size', item.width ? `${item.width} × ${item.width}` : undefined],
@@ -1109,9 +1209,11 @@ function toGameEntry(item: GameItem): GameEntry {
   }
 }
 
+// Cached entry lists so they are only built once
 let armyCache: GameEntry[] | undefined
 let structureCache: GameEntry[] | undefined
 
+// Structure entries from gamedata.json, built once
 function structureEntries(): GameEntry[] {
   if (structureCache) return structureCache
 
@@ -1129,8 +1231,7 @@ function structureEntries(): GameEntry[] {
   return structureCache
 }
 
-const allEntries = (): GameEntry[] => [...armyEntries(), ...structureEntries(), ...gameEntries]
-
+// Army entries from gamedata.json plus Clan Capital troops and spells, built once
 function armyEntries(): GameEntry[] {
   if (armyCache) return armyCache
 
@@ -1164,4 +1265,44 @@ function armyEntries(): GameEntry[] {
   )
 
   return armyCache
+}
+
+// Cache for the combined entry list
+let allEntriesCache: GameEntry[] | undefined
+
+// Every entry on the site: army, structures and Clan Capital structures, built once
+const allEntries = (): GameEntry[] => {
+  if (!allEntriesCache) allEntriesCache = [...armyEntries(), ...structureEntries(), ...gameEntries]
+  return allEntriesCache
+}
+
+// Builds the explore tiles for a list of category ids
+export function buildExploreCategories(
+  ids: readonly string[]
+): ExploreCategory[] {
+  return ids.map(id => ({
+    id,
+    label: categoryLabels[id] ?? id,
+    villageIds: villagesWithItems(id),
+  }))
+}
+
+// All entries that belong to the given categories
+export function entriesInCategories(
+  ids: readonly string[]
+): GameEntry[] {
+  const wanted = new Set<string>(ids)
+
+  return allEntries().filter(entry =>
+    wanted.has(entry.categoryId)
+  )
+}
+
+// Page route a category lives on
+export function categoryRoute(
+  categoryId: string
+): '/army' | '/structures' {
+  return (armyCategoryIds as readonly string[]).includes(categoryId)
+    ? '/army'
+    : '/structures'
 }

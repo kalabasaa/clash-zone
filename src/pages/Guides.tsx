@@ -10,7 +10,6 @@ import {
   Medal,
   Shield,
   Sparkles,
-  Swords,
   TreePine,
   Trophy,
   Users,
@@ -31,25 +30,24 @@ import {
   resourceEntries,
   warLeagueEntries,
   type GuideEntry,
-} from '../data/guidesPageData'
-
+} from '../data/guidesData'
 
 type IconType = ComponentType<{ className?: string; size?: number; strokeWidth?: number }>
 
 const PAGE_SIZE = 10
 
 const IMG = {
-  hero: '/imgs/banners/adventure.webp',
-  forest: '/imgs/banners/forest.webp',
-  night: '/imgs/banners/night.webp',
-  river: '/imgs/banners/river.webp',
-  chaos: '/imgs/banners/chaos.webp',
-  beach: '/imgs/banners/beach.webp',
-  cave: '/imgs/banners/cave.jpg',
-  adventure: '/imgs/banners/adventure.webp',
-  forrest: '/imgs/banners/forrest.jpg',
-  sky: '/imgs/banners/sky.webp',
-  builder: '/imgs/banners/builder.webp',
+  hero: '/imgs/banners/header_banner/Clan_Capital_1.webp',
+  resources: '/imgs/banners/Screen_of_the_North.webp',
+  helpers: '/imgs/banners/September.webp',
+  decorations: '/imgs/banners/2023_Christmas.webp',
+  obstacles: '/imgs/banners/Dark_Ages_1.webp',
+  magicItems: '/imgs/banners/TTRPG.webp',
+  ranks: '/imgs/banners/Dark_Ages_2.webp',
+  warLeagues: '/imgs/banners/Clan_Capital_3.webp',
+  builderLeagues: '/imgs/banners/Builder_Base_2.webp',
+  capitalLeagues: '/imgs/banners/Clan_Capital_2.webp',
+  features: '/imgs/banners/WildWest_2024.webp',
 }
 
 const REFERENCE: { id: string; label: string; Icon: IconType; count: number }[] = [
@@ -63,13 +61,6 @@ const REFERENCE: { id: string; label: string; Icon: IconType; count: number }[] 
   { id: 'builder-base-leagues', label: 'Builder Base Leagues', Icon: Hammer, count: builderLeagueEntries.length },
   { id: 'capital-leagues', label: 'Capital Leagues', Icon: Shield, count: capitalLeagueEntries.length },
 ].filter((s) => s.count > 0)
-
-const FEATURE_ICONS: Record<string, IconType> = {
-  'season-pass': Medal,
-  'clan-wars': Swords,
-  'clan-war-league': Trophy,
-  'raid-weekends': Shield,
-}
 
 const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -224,51 +215,25 @@ export default function Guides() {
     <main className="page gp">
       <PageHero title={guidesPageIntro.title} subtitle={guidesPageIntro.subtitle} image={IMG.hero} />
 
-      <section className="page-section texture-dots gp-jump-section" aria-label="Jump to a topic">
+      <section className="page-section texture-dots gp-jump-section gp-anchor" id="game-reference">
         <div className="page-section-inner page-section-inner-wide">
-          <div className="gp-jump-group">
-            <h3 className="gp-jump-heading">Game Reference</h3>
-            <ul className="gp-tiles">
-              {REFERENCE.map((s) => (
-                <li key={s.id}>
-                  <Link className="gp-jump" to={`#${s.id}`}>
-                    <s.Icon className="gp-watermark" strokeWidth={1.5} />
-                    <span className="gp-jump-name">{s.label}</span>
-                    <span className="gp-jump-count">{s.count} entries</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="gp-jump-group">
-            <h3 className="gp-jump-heading">Game Features</h3>
-            <ul className="gp-tiles">
-              {featureTopics.map((topic) => {
-                const Icon = FEATURE_ICONS[topic.id] ?? Sparkles
-                return (
-                  <li key={topic.id}>
-                    <Link className="gp-jump" to={`#${topic.id}`}>
-                      <Icon className="gp-watermark" strokeWidth={1.5} />
-                      <span className="gp-jump-name">{topic.title}</span>
-                    </Link>
-                  </li>
-                )
-              })}
-            </ul>
-          </div>
+          <h2>Game Reference</h2>
+          <p className="section-lead">{guidesPageIntro.reference}</p>
+          <ul className="gp-tiles">
+            {REFERENCE.map((s) => (
+              <li key={s.id}>
+                <Link className="gp-jump" to={`#${s.id}`}>
+                  <s.Icon className="gp-watermark" strokeWidth={1.5} />
+                  <span className="gp-jump-name">{s.label}</span>
+                  <span className="gp-jump-count">{s.count} entries</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      <div className="gp-anchor" id="game-reference">
-        <PhotoBand
-          image={IMG.forest}
-          title="Game Reference"
-          titleId="game-reference-title"
-          text={guidesPageIntro.reference}
-        />
-      </div>
-
-      <GuideSection id="resources" title="Resources" intro={referenceIntros.resources} image={IMG.river}>
+      <GuideSection id="resources" title="Resources" intro={referenceIntros.resources} image={IMG.resources}>
         <div className="gp-grid">
           {resourceEntries.map((entry) => (
             <article className="base-card gp-card gp-card-note gp-card-fixed" key={entry.id}>
@@ -280,8 +245,8 @@ export default function Guides() {
         </div>
       </GuideSection>
 
-      <GuideSection id="helpers" title="Helpers" intro={referenceIntros.helpers} image={IMG.chaos} alt>
-        <div className="gp-grid gp-grid-row">
+      <GuideSection id="helpers" title="Helpers" intro={referenceIntros.helpers} image={IMG.helpers} alt>
+        <div className="gp-grid">
           {helperEntries.map((entry, i) => (
             <article className="base-card gp-card gp-card-helper" key={entry.id}>
               <div className="gp-helper-media">
@@ -297,7 +262,7 @@ export default function Guides() {
       </GuideSection>
 
       {decorationEntries.length > 0 && (
-        <GuideSection id="decorations" title="Decorations" intro={referenceIntros.decorations} image={IMG.beach}>
+        <GuideSection id="decorations" title="Decorations" intro={referenceIntros.decorations} image={IMG.decorations}>
           <div className="gp-grid" ref={decorationGridRef}>
             {sliceOf(decorationEntries, decorationPage).map((entry, i) => (
               <article className="base-card gp-card gp-card-tile" key={entry.id}>
@@ -316,7 +281,7 @@ export default function Guides() {
       )}
 
       {obstacleEntries.length > 0 && (
-        <GuideSection id="obstacles" title="Obstacles" intro={referenceIntros.obstacles} image={IMG.cave} alt>
+        <GuideSection id="obstacles" title="Obstacles" intro={referenceIntros.obstacles} image={IMG.obstacles} alt>
           <div className="gp-grid" ref={obstacleGridRef}>
             {sliceOf(obstacleEntries, obstaclePage).map((entry, i) => (
               <article className="base-card gp-card gp-card-tile" key={entry.id}>
@@ -329,7 +294,7 @@ export default function Guides() {
         </GuideSection>
       )}
 
-      <GuideSection id="magic-items" title="Magic Items" intro={referenceIntros.magicItems} image={IMG.adventure}>
+      <GuideSection id="magic-items" title="Magic Items" intro={referenceIntros.magicItems} image={IMG.magicItems}>
         <div className="gp-grid">
           {magicItemEntries.map((entry) => (
             <article
@@ -349,11 +314,11 @@ export default function Guides() {
         </div>
       </GuideSection>
 
-      <GuideSection id="ranks" title="Ranks" intro={referenceIntros.ranks} image={IMG.forrest} alt>
+      <GuideSection id="ranks" title="Ranks" intro={referenceIntros.ranks} image={IMG.ranks} alt>
         <LeagueCards entries={rankEntries} />
       </GuideSection>
 
-      <GuideSection id="leagues" title="Clan War Leagues" intro={referenceIntros.leagues} image={IMG.sky}>
+      <GuideSection id="leagues" title="Clan War Leagues" intro={referenceIntros.leagues} image={IMG.warLeagues}>
         <LeagueCards entries={warLeagueEntries} />
       </GuideSection>
 
@@ -362,7 +327,7 @@ export default function Guides() {
           id="builder-base-leagues"
           title="Builder Base Leagues"
           intro={referenceIntros.builderLeagues}
-          image={IMG.builder}
+          image={IMG.builderLeagues}
           alt
         >
           <LeagueCards entries={builderLeagueEntries} />
@@ -374,7 +339,7 @@ export default function Guides() {
           id="capital-leagues"
           title="Capital Leagues"
           intro={referenceIntros.capitalLeagues}
-          image={IMG.forest}
+          image={IMG.capitalLeagues}
         >
           <LeagueCards entries={capitalLeagueEntries} />
         </GuideSection>
@@ -382,7 +347,7 @@ export default function Guides() {
 
       <div className="gp-anchor" id="game-features">
         <PhotoBand
-          image={IMG.night}
+          image={IMG.features}
           title="Game Features"
           titleId="game-features-title"
           text={guidesPageIntro.features}
@@ -392,7 +357,6 @@ export default function Guides() {
       <section className="page-section page-alt texture-dots gp-features">
         <div className="page-section-inner page-section-inner-wide">
           {featureTopics.map((topic, i) => {
-            const Icon = FEATURE_ICONS[topic.id]
             return (
               <article
                 className={`gp-feature ${i % 2 === 1 ? 'is-flipped' : ''}`}
@@ -401,11 +365,7 @@ export default function Guides() {
                 aria-labelledby={`${topic.id}-title`}
               >
                 <div className="gp-feature-media">
-                  {topic.illustration ? (
-                    <img src={topic.illustration} alt="" loading="lazy" />
-                  ) : (
-                    Icon && <Icon className="gp-feature-icon" size={72} strokeWidth={1.5} />
-                  )}
+                  {topic.illustration && <img src={topic.illustration} alt="" loading="lazy" />}
                 </div>
                 <div className="gp-feature-body">
                   <h3 id={`${topic.id}-title`}>{topic.title}</h3>
