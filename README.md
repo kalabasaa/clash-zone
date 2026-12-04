@@ -1,12 +1,18 @@
-&#x20;\<div align="center">
+<div align="center">
 
-\<img src="./public/logo/logo.webp" alt="ClashZone logo" width="290" />
+<img src="./public/logo/logo.webp" alt="ClashZone logo" width="290" />
 
-\<br />
+<br />
 
+  <img src="https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-Language-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white" alt="Vite" />
+
+<br />
+  
 A fan-made Clash of Clans encyclopedia built with React, bringing game information together in one place while I learn and improve my web development skills.
 
-\</div>
+</div>
 
 ---
 
@@ -35,7 +41,16 @@ The project is currently under development.
 
 ClashZone is built using the following technologies, libraries, and development tools.
 
-\<p align="left">   \<img src="[https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black](https://img.shields.io/badge/React-Frontend-61DAFB?logo=react\&logoColor=black)" alt="React" />   \<img src="[https://img.shields.io/badge/TypeScript-Language-3178C6?logo=typescript&logoColor=white](https://img.shields.io/badge/TypeScript-Language-3178C6?logo=typescript\&logoColor=white)" alt="TypeScript" />   \<img src="[https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white](https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite\&logoColor=white)" alt="Vite" />   \<img src="[https://img.shields.io/badge/CSS-Styling-663399?logo=css&logoColor=white](https://img.shields.io/badge/CSS-Styling-663399?logo=css\&logoColor=white)" alt="CSS" />   \<img src="[https://img.shields.io/badge/clash--of--clans--data-Game%20Data-2E8B57](https://img.shields.io/badge/clash--of--clans--data-Game%20Data-2E8B57)" alt="Clash of Clans Data" />   \<img src="[https://img.shields.io/badge/npm-Package%20Manager-CB3837?logo=npm&logoColor=white](https://img.shields.io/badge/npm-Package%20Manager-CB3837?logo=npm\&logoColor=white)" alt="npm" />   \<img src="[https://img.shields.io/badge/Git-Version%20Control-F05032?logo=git&logoColor=white](https://img.shields.io/badge/Git-Version%20Control-F05032?logo=git\&logoColor=white)" alt="Git" />   \<img src="[https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white](https://img.shields.io/badge/GitHub-Repository-181717?logo=github\&logoColor=white)" alt="GitHub" /> \</p>
+<p align="left">
+  <img src="https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-Language-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-Build%20Tool-646CFF?logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/CSS-Styling-663399?logo=css&logoColor=white" alt="CSS" />
+  <img src="https://img.shields.io/badge/clash--of--clans--data-Game%20Data-2E8B57" alt="Clash of Clans Data" />
+  <img src="https://img.shields.io/badge/npm-Package%20Manager-CB3837?logo=npm&logoColor=white" alt="npm" />
+  <img src="https://img.shields.io/badge/Git-Version%20Control-F05032?logo=git&logoColor=white" alt="Git" />
+  <img src="https://img.shields.io/badge/GitHub-Repository-181717?logo=github&logoColor=white" alt="GitHub" />
+</p>
 
 ## Documentation
 
@@ -75,7 +90,7 @@ ClashZone is actively being developed.
 
 ### Jhon Renier Tambogon
 
-**Lead Developer**
+**Developer**
 
 Working on the development, design, and implementation of ClashZone.
 
