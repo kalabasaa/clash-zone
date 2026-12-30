@@ -3,6 +3,7 @@
 <img src="./public/logo/logo.webp" alt="ClashZone logo" width="290" />
 
 <br />
+<br />
 
   <img src="https://img.shields.io/badge/React-Frontend-61DAFB?logo=react&logoColor=black" alt="React" />
   <img src="https://img.shields.io/badge/TypeScript-Language-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
